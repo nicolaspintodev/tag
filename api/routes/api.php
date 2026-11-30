@@ -7,6 +7,7 @@ use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\DocumentoController;
 use App\Http\Controllers\FacturaController;
 use App\Http\Controllers\GastoController;
+use App\Http\Controllers\HealthController;
 use App\Http\Controllers\LiquidacionController;
 use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\UnidadController;
@@ -15,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
+Route::get('/health', [HealthController::class, 'index']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', function (Request $request) {
@@ -42,12 +44,12 @@ Route::middleware('auth:sanctum')->group(function () {
     ];
 
     foreach ($resources as $name => $controller) {
-        Route::apiResource($name, $controller);
+        Route::apiResource($name, $controller)->register();
         Route::post("/{$name}/{id}/restore", [$controller, 'restore']);
     }
 
     // Liquidaciones (with custom endpoints)
-    Route::apiResource('liquidaciones', LiquidacionController::class);
+    Route::apiResource('liquidaciones', LiquidacionController::class)->register();
     Route::post('/liquidaciones/{id}/restore', [LiquidacionController::class, 'restore']);
     Route::get('/liquidaciones/{id}/viajes-disponibles', [LiquidacionController::class, 'viajesDisponibles']);
     Route::post('/liquidaciones/{id}/viajes', [LiquidacionController::class, 'agregarViajes']);
