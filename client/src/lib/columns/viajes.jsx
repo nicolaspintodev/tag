@@ -45,41 +45,33 @@ const clienteRender = (v, row) => {
   return '-';
 };
 
-const estadoBadgeRender = (v, row) => {
-  const estado = v;
-  const facturado = row.facturado;
-  const liquidado = row.liquidado;
-
-  const estadoColors = {
-    planificado: 'var(--color-warning-bg)',
-    iniciado: 'var(--color-info-bg)',
-    terminado: 'var(--color-success-bg)',
-  };
-  const estadoLabels = {
-    planificado: 'P',
-    iniciado: 'I',
-    terminado: 'T',
-  };
-
-  const flagColorTrue = 'var(--color-success-bg)';
-  const flagColorFalse = 'var(--bg-tertiary)';
-  const flagTextColorTrue = 'var(--color-success-text)';
-  const flagTextColorFalse = 'var(--text-muted)';
-
-  return (
-    <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center', flexWrap: 'wrap' }}>
-      <span className="status-badge" style={{ background: estadoColors[estado] || 'var(--bg-secondary)', minWidth: '24px', textAlign: 'center' }}>
-        {estadoLabels[estado] ?? estado?.[0]?.toUpperCase() ?? '-'}
-      </span>
-      <span className="status-badge" style={{ background: facturado ? flagColorTrue : flagColorFalse, color: facturado ? flagTextColorTrue : flagTextColorFalse, minWidth: '24px', textAlign: 'center' }}>
-        F
-      </span>
-      <span className="status-badge" style={{ background: liquidado ? flagColorTrue : flagColorFalse, color: liquidado ? flagTextColorTrue : flagTextColorFalse, minWidth: '24px', textAlign: 'center' }}>
-        L
-      </span>
-    </div>
-  );
+const ESTADO_LABELS = {
+  planificado: 'Planificado',
+  iniciado: 'Iniciado',
+  terminado: 'Terminado',
 };
+
+const ESTADO_BADGE_CLASSES = {
+  planificado: 'estado-badge estado-badge-planificado',
+  iniciado: 'estado-badge estado-badge-iniciado',
+  terminado: 'estado-badge estado-badge-terminado',
+};
+
+const estadoRender = (v) => (
+  <span className={ESTADO_BADGE_CLASSES[v] ?? 'estado-badge'}>{ESTADO_LABELS[v] ?? (v || '-')}</span>
+);
+
+const PROCESO_FILTER_KEYS = [
+  'liquidado_cliente',
+  'liquidado_chofer',
+  'liquidado_proveedor',
+  'facturado',
+];
+
+export const buildViajeProcessFilterParams = (filters = {}) => PROCESO_FILTER_KEYS.reduce((params, key) => {
+  if (filters[key]) params[key] = 'true';
+  return params;
+}, {});
 
 export const buildViajesGridColumns = () => {
   return [
@@ -90,7 +82,7 @@ export const buildViajesGridColumns = () => {
     { id: 'tractora_id', accessor: 'tractora_id', header: 'Vehículo', type: 'text', width: '200px', render: tractoraRender },
     { id: 'origen', accessor: 'origen', header: 'Origen', type: 'text', editable: true, width: '150px', className: 'truncate' },
     { id: 'destino', accessor: 'destino', header: 'Destino', type: 'text', editable: true, width: '150px', className: 'truncate' },
-    { id: 'estado', accessor: 'estado', header: 'Estado', type: 'text', width: '140px', render: estadoBadgeRender },
+    { id: 'estado', accessor: 'estado', header: 'Estado', type: 'text', width: '140px', render: estadoRender },
   ];
 };
 
@@ -113,9 +105,52 @@ export const buildViajesDetailFields = (choferOptions = [], clienteOptions = [],
     { id: 'precio_pactado', label: 'Precio del viaje', type: 'currency', required: true, section: 'Comercial' },
     { id: 'costo_proveedor', label: 'Costo', type: 'currency', section: 'Comercial' },
     { id: 'observaciones', label: 'Observaciones', type: 'textarea', section: 'Comercial' },
-    { id: 'facturado', label: 'Facturado', type: 'boolean', section: 'Comercial', disabled: true },
-    { id: 'liquidado', label: 'Liquidado', type: 'boolean', section: 'Comercial', disabled: true },
   ];
 };
 
 export { TIPO_OPTIONS, ESTADO_OPTIONS };
+
+const LIQUIDACION_PROCESOS = [
+  { tipo: 'cliente', proceso: 'Cliente Liquidado' },
+  { tipo: 'proveedor', proceso: 'Proveedor Liquidado' },
+  { tipo: 'chofer', proceso: 'Chofer Liquidado' },
+];
+
+const liquidacionesDelViaje = (row) => (
+  Array.isArray(row?.liquidaciones) ? row.liquidaciones : []
+);
+
+const liquidacionPorProceso = (row, tipo) => (
+  liquidacionesDelViaje(row).find(item => item?.tipo === tipo && item?.numero) ?? null
+);
+
+const documentoPorProceso = (row, tipo) => {
+  if (tipo === 'facturado') {
+    const conFactura = liquidacionesDelViaje(row).find(liquidacion => liquidacion?.tipo === 'cliente' && liquidacion?.factura?.numero);
+    return conFactura?.factura?.numero ?? '—';
+  }
+
+  return liquidacionPorProceso(row, tipo)?.numero ?? '—';
+};
+
+export const buildViajeProcesosView = (row = {}) => {
+  const procesos = LIQUIDACION_PROCESOS
+    .filter(({ tipo }) => tipo !== 'proveedor' || Boolean(row.proveedor_id || row.proveedor))
+    .map(({ tipo, proceso }) => {
+      const liquidacion = liquidacionPorProceso(row, tipo);
+      return {
+        proceso,
+        completo: Boolean(liquidacion),
+        documento: liquidacion?.numero ?? '—',
+      };
+    });
+
+  return [
+    ...procesos,
+    {
+      proceso: 'Facturado',
+      completo: Boolean(row.facturado),
+      documento: documentoPorProceso(row, 'facturado'),
+    },
+  ];
+};
