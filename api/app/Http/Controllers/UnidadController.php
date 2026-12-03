@@ -48,6 +48,7 @@ class UnidadController extends Controller
             'numero_interno' => 'nullable|string',
             'vtv_vencimiento' => 'nullable|date',
             'seguro_vencimiento' => 'nullable|date',
+            'vencimiento_senasa' => 'nullable|date',
             'proveedor_id' => 'nullable|exists:proveedores,id',
             'activo' => 'boolean',
         ]);
@@ -75,6 +76,7 @@ class UnidadController extends Controller
             'numero_interno' => 'nullable|string',
             'vtv_vencimiento' => 'nullable|date',
             'seguro_vencimiento' => 'nullable|date',
+            'vencimiento_senasa' => 'nullable|date',
             'proveedor_id' => 'nullable|exists:proveedores,id',
             'activo' => 'boolean',
         ]);
