@@ -23,6 +23,7 @@ class Chofer extends Model
         'fecha_nacimiento',
         'licencia_vencimiento',
         'linti_vencimiento',
+        'fecha_alta',
         'activo',
     ];
 
@@ -32,6 +33,7 @@ class Chofer extends Model
             'fecha_nacimiento' => 'date',
             'licencia_vencimiento' => 'date',
             'linti_vencimiento' => 'date',
+            'fecha_alta' => 'date',
             'activo' => 'boolean',
         ];
     }

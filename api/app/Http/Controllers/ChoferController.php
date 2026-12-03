@@ -50,6 +50,7 @@ class ChoferController extends Controller
             'fecha_nacimiento' => 'nullable|date',
             'licencia_vencimiento' => 'nullable|date',
             'linti_vencimiento' => 'nullable|date',
+            'fecha_alta' => 'nullable|date',
             'proveedor_id' => 'nullable|exists:proveedores,id',
             'activo' => 'boolean',
         ]);
@@ -78,6 +79,7 @@ class ChoferController extends Controller
             'fecha_nacimiento' => 'nullable|date',
             'licencia_vencimiento' => 'nullable|date',
             'linti_vencimiento' => 'nullable|date',
+            'fecha_alta' => 'nullable|date',
             'proveedor_id' => 'nullable|exists:proveedores,id',
             'activo' => 'boolean',
         ]);
