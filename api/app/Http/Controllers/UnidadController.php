@@ -21,7 +21,7 @@ class UnidadController extends Controller
                 $q->where('patente', 'like', "%{$search}%")
                   ->orWhere('marca', 'like', "%{$search}%")
                   ->orWhere('modelo', 'like', "%{$search}%")
-                  ->orWhere('numero_interno', 'like', "%{$search}%");
+                  ->orWhere('numero', 'like', "%{$search}%");
             });
         }
 
