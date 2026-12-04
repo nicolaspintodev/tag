@@ -185,7 +185,7 @@ const Choferes = () => {
               if (sectionName === 'Identificación') {
                 const fieldMap = Object.fromEntries(fields.map((f) => [f.id, f]));
                 const row1 = ['numero', 'dni', 'cuil'];
-                const row2 = ['nombre', 'apellido', 'fecha_nacimiento'];
+                const row2 = ['nombre', 'apellido', 'fecha_nacimiento', 'fecha_alta'];
                 return (
                   <div key={sectionName} className="modal-detail-section">
                     <div className="modal-detail-section-title">{sectionName}</div>

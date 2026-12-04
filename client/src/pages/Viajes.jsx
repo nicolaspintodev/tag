@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Search, X, Calendar, ChevronDown, ChevronUp, ChevronLeft, ChevronRight } from 'lucide-react';
+import { formatCurrency } from '../lib/currency';
 import ViajeGrid from '../components/grid/ViajeGrid';
 import Modal from '../components/ui/Modal';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
@@ -230,12 +231,24 @@ const Viajes = () => {
         );
       }
       if (field.type === 'currency') {
+        const rawValue = selected[field.id] ?? '';
+        const displayValue = rawValue !== '' && rawValue !== null
+          ? formatCurrency(Number(rawValue), { showSymbol: true })
+          : '';
         return (
           <Input
             type="text"
-            value={selected[field.id] ?? ''}
-            onChange={(event) => updateCell(selected.id, field.id, event.target.value)}
-            className="modal-detail-value"
+            value={displayValue}
+            onChange={(event) => {
+              const cleaned = event.target.value.replace(/[^\d,-]/g, '').replace(',', '.');
+              updateCell(selected.id, field.id, cleaned || '');
+            }}
+            onBlur={(event) => {
+              const cleaned = event.target.value.replace(/[^\d,-]/g, '').replace(',', '.');
+              updateCell(selected.id, field.id, cleaned || '');
+            }}
+            className="modal-detail-value mono"
+            placeholder="0,00"
           />
         );
       }

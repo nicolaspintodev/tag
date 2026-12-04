@@ -82,6 +82,7 @@ class ClienteController extends Controller
             'localidad' => 'nullable|string',
             'provincia' => 'nullable|string',
             'codigo_postal' => 'nullable|string',
+            'aplica_iva' => 'nullable|boolean',
         ];
     }
 
