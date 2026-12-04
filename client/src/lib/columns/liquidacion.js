@@ -1,5 +1,6 @@
 import React from 'react';
 import { montoLabel } from '../liquidacion';
+import { formatCurrency } from '../../lib/currency';
 
 const dateRender = (v) => {
   if (!v) return '-';
@@ -9,7 +10,7 @@ const dateRender = (v) => {
 
 const precioRender = (v) => {
   if (!v && v !== 0) return '-';
-  return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: 0 }).format(v);
+  return formatCurrency(v, { showSymbol: false });
 };
 
 const origenDestinoRender = (v, row) => {

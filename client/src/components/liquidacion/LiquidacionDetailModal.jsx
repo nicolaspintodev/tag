@@ -18,17 +18,14 @@ import {
 } from '../../lib/liquidacionDetail';
 import { ivaFromMonto, tipoLabel, toNumber } from '../../lib/liquidacion';
 import { entidadNombre, montoLabelVista } from '../../lib/liquidacionViews';
+import { formatCurrency } from '../../lib/currency';
 
 const dateRender = (value) => {
   if (!value) return '-';
   return new Date(value).toLocaleDateString('es-AR');
 };
 
-const money = (value) => new Intl.NumberFormat('es-AR', {
-  style: 'currency',
-  currency: 'ARS',
-  minimumFractionDigits: 0,
-}).format(value);
+const money = (value) => formatCurrency(value, { showSymbol: true });
 
 const estadoBadge = (estado) => {
   const colors = {
