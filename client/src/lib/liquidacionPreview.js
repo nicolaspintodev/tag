@@ -31,10 +31,11 @@ export const buildPreviewMeta = ({ tipo, cliente, proveedor, chofer, fecha_emisi
 };
 
 export const buildPreviewView = (data = {}) => {
-  const { tipo, viaje_ids = [], viajesData = [], montos = {} } = data;
+  const { tipo, tipo_destino, viaje_ids = [], viajesData = [], montos = {} } = data;
   const selectedViajes = viaje_ids
     .map(id => viajesData.find(viaje => viaje.id === id))
     .filter(Boolean);
+  const tipoDestino = tipo_destino || tipo;
   const rows = selectedViajes.map(viaje => ({
     viaje,
     ...montoViaje(viaje, tipo, montos),
@@ -42,7 +43,7 @@ export const buildPreviewView = (data = {}) => {
 
   return {
     meta: buildPreviewMeta(data),
-    amountLabel: montoLabelVista(tipo, 'preview'),
+    amountLabel: montoLabelVista(tipoDestino, 'preview'),
     rows,
     totals: computeTotals(selectedViajes, tipo, montos),
     hasWarnings: selectedViajes.some(viaje => montoBaseViaje(viaje, tipo) < 0),
