@@ -110,7 +110,8 @@ class LiquidacionController extends Controller
     {
         $liquidacion = Liquidacion::withTrashed()
             ->with(['cliente', 'proveedor', 'chofer', 'viajes' => function ($q) {
-                $q->with(['chofer', 'unidades', 'cliente', 'documento', 'gastos', 'anticipos']);
+                $q->with(['chofer', 'unidades', 'cliente', 'documento', 'gastos', 'anticipos'])
+                    ->orderBy('fecha_salida', 'asc');
             }, 'factura'])
             ->findOrFail($id);
 
@@ -206,7 +207,7 @@ class LiquidacionController extends Controller
         $query->whereNotIn('viajes.id', $viajesYaEnMismoTipo);
 
         $viajes = $query->with(['cliente', 'proveedor', 'unidades', 'chofer', 'documento', 'gastos', 'anticipos'])
-            ->orderBy('fecha_salida', 'desc')
+            ->orderBy('fecha_salida', 'asc')
             ->get();
 
         return response()->json($viajes);
