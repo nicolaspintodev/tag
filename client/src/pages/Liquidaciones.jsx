@@ -102,13 +102,16 @@ const Liquidaciones = () => {
   }, [activeTab, fetchRows]);
 
   const rows = useMemo(() => {
-    return allRows.filter((row) => {
+    console.log('[Liquidaciones] allRows:', allRows.map(r => ({ id: r.id, numero: r.numero, tipo: r.tipo, tipo_destino: r.tipo_destino })));
+    const filtered = allRows.filter((row) => {
       const td = row.tipo_destino;
       if (tabKey === 'cliente') return td === 'cliente' || td === 'ambos';
       if (tabKey === 'chofer') return td === 'chofer' || td === 'ambos';
       if (tabKey === 'proveedor') return td === 'proveedor' || td === 'ambos';
       return true;
     });
+    console.log('[Liquidaciones] filtered rows for tab', tabKey, ':', filtered.map(r => ({ id: r.id, numero: r.numero, tipo_destino: r.tipo_destino })));
+    return filtered;
   }, [allRows, tabKey]);
 
   const toggleArchivados = (checked) => {
@@ -189,7 +192,7 @@ const Liquidaciones = () => {
         <div className="tab-bar" style={{
           display: 'flex',
           gap: 0,
-          padding: '0 0 0 0.5rem',
+          padding: '0',
           borderBottom: '2px solid var(--border-color)',
           marginTop: '0.5rem',
           position: 'relative',
@@ -203,8 +206,8 @@ const Liquidaciones = () => {
               onClick={() => handleTabChange(tab.key)}
               style={{
                 padding: '0.625rem 1.25rem',
-                background: activeTab === tab.key ? 'var(--bg-primary)' : 'var(--bg-tertiary)',
-                color: activeTab === tab.key ? 'var(--text-primary)' : 'var(--text-muted)',
+                background: activeTab === tab.key ? 'var(--bg-card)' : 'var(--bg-tertiary)',
+                color: activeTab === tab.key ? 'var(--text-main)' : 'var(--text-muted)',
                 borderRadius: '8px 8px 0 0',
                 cursor: 'pointer',
                 fontWeight: activeTab === tab.key ? 600 : 500,
@@ -216,7 +219,7 @@ const Liquidaciones = () => {
                 marginRight: '2px',
                 marginBottom: '-2px',
                 border: '1px solid var(--border-color)',
-                borderBottom: 'none',
+                borderBottom: activeTab === tab.key ? '2px solid var(--bg-card)' : 'none',
                 boxShadow: activeTab === tab.key ? '0 -2px 8px rgba(0,0,0,0.05)' : 'none',
                 zIndex: activeTab === tab.key ? 2 : 1,
               }}
