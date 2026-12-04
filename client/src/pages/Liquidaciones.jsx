@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Search, X, FileText } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { Search, X, FileText, Filter } from 'lucide-react';
 import LiquidacionDetailModal from '../components/liquidacion/LiquidacionDetailModal';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import Button from '../components/ui/Button';
@@ -21,19 +21,17 @@ const TIPO_OPTIONS = [
   { value: 'proveedor', label: 'Proveedor' },
 ];
 
-const TIPO_DESTINO_OPTIONS = [
-  { value: '', label: 'Todos' },
-  { value: 'cliente', label: 'Cliente' },
-  { value: 'chofer', label: 'Chofer' },
-  { value: 'proveedor', label: 'Proveedor' },
-  { value: 'ambos', label: 'Ambos' },
-];
-
 const ESTADO_OPTIONS = [
   { value: '', label: 'Todos' },
   { value: 'borrador', label: 'Borrador' },
   { value: 'pendiente', label: 'Pendiente' },
   { value: 'facturada', label: 'Facturada' },
+];
+
+const TABS = [
+  { key: 'cliente', label: 'Cliente', icon: '👥' },
+  { key: 'chofer', label: 'Chofer', icon: '🚛' },
+  { key: 'proveedor', label: 'Proveedor', icon: '🏢' },
 ];
 
 const tipoBadge = (tipo) => {
@@ -69,28 +67,39 @@ const Liquidaciones = () => {
   const [search, setSearch] = useState('');
   const [archivados, setArchivados] = useState(false);
   const [tipoFilter, setTipoFilter] = useState('');
-  const [tipoDestinoFilter, setTipoDestinoFilter] = useState('');
   const [estadoFilter, setEstadoFilter] = useState('');
+  const [activeTab, setActiveTab] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('liquidaciones_active_tab') || 'cliente';
+    }
+    return 'cliente';
+  });
   const [selectedKey, setSelectedKey] = useState(null);
   const [toDelete, setToDelete] = useState(null);
 
-  const { rows, saveState, errors, reload, deleteRow, restoreRow, lastAction } =
+  const tabKey = activeTab;
+
+  const { rows, saveState, errors, reload, deleteRow, restoreRow, lastAction, loading } =
     useEditableResource(liquidaciones, { rowKey: 'id', canPersist: canPersistLiquidacion });
 
-  const fetchRows = (overrides = {}) => {
+  const fetchRows = useCallback((overrides = {}) => {
     const searchValue = overrides.searchValue ?? search;
     const archivadosValue = overrides.archivadosValue ?? archivados;
     const tipoValue = overrides.tipoValue ?? tipoFilter;
-    const tipoDestinoValue = overrides.tipoDestinoValue ?? tipoDestinoFilter;
     const estadoValue = overrides.estadoValue ?? estadoFilter;
     return reload({
       search: searchValue || undefined,
       archivados: archivadosValue ? 1 : undefined,
       tipo: tipoValue || undefined,
-      tipo_destino: tipoDestinoValue || undefined,
+      tipo_destino: tabKey || undefined,
       estado: estadoValue || undefined,
     });
-  };
+  }, [search, archivados, tipoFilter, estadoFilter, tabKey, reload]);
+
+  useEffect(() => {
+    localStorage.setItem('liquidaciones_active_tab', activeTab);
+    fetchRows();
+  }, [activeTab, fetchRows]);
 
   const toggleArchivados = (checked) => {
     setArchivados(checked);
@@ -107,14 +116,17 @@ const Liquidaciones = () => {
     fetchRows({ tipoValue: value });
   };
 
-  const handleTipoDestinoFilterChange = (value) => {
-    setTipoDestinoFilter(value);
-    fetchRows({ tipoDestinoValue: value });
-  };
-
   const handleEstadoFilterChange = (value) => {
     setEstadoFilter(value);
     fetchRows({ estadoValue: value });
+  };
+
+  const handleTabChange = (tabKey) => {
+    setActiveTab(tabKey);
+  };
+
+  const handleNewLiquidacion = () => {
+    window.location.href = `/liquidaciones/nueva?tipo_destino=${activeTab}`;
   };
 
   return (
@@ -150,13 +162,6 @@ const Liquidaciones = () => {
               style={{ width: '140px', marginLeft: '0.5rem' }}
             />
             <Select
-              value={tipoDestinoFilter}
-              options={TIPO_DESTINO_OPTIONS}
-              onChange={(event) => handleTipoDestinoFilterChange(event.target.value)}
-              className="filter-select"
-              style={{ width: '140px', marginLeft: '0.5rem' }}
-            />
-            <Select
               value={estadoFilter}
               options={ESTADO_OPTIONS}
               onChange={(event) => handleEstadoFilterChange(event.target.value)}
@@ -164,11 +169,39 @@ const Liquidaciones = () => {
               style={{ width: '140px', marginLeft: '0.5rem' }}
             />
           </div>
-          <div style={{ marginLeft: 'auto', display: 'flex', gap: '0.5rem' }}>
-            <Button variant="outline" onClick={() => window.location.href = '/liquidaciones/nueva'}>
+          <div style={{ marginLeft: 'auto', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <Button variant="outline" onClick={handleNewLiquidacion}>
               <FileText size={16} /> Nueva Liquidación
             </Button>
           </div>
+        </div>
+
+        <div className="tab-bar" style={{ display: 'flex', gap: '0.25rem', padding: '0.5rem 0', borderBottom: '1px solid var(--border-color)', marginTop: '0.5rem' }}>
+          {TABS.map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              className={`tab-btn ${activeTab === tab.key ? 'active' : ''}`}
+              onClick={() => handleTabChange(tab.key)}
+              style={{
+                padding: '0.5rem 1rem',
+                border: 'none',
+                background: activeTab === tab.key ? 'var(--color-primary-bg)' : 'transparent',
+                color: activeTab === tab.key ? 'var(--color-primary)' : 'var(--text-muted)',
+                borderRadius: '6px 6px 0 0',
+                cursor: 'pointer',
+                fontWeight: activeTab === tab.key ? 600 : 400,
+                fontSize: '0.85rem',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              <span>{tab.icon}</span>
+              <span>{tab.label}</span>
+            </button>
+          ))}
         </div>
       </div>
 
@@ -264,10 +297,17 @@ const Liquidaciones = () => {
                 </tr>
               );
             })}
-            {rows.length === 0 && (
+            {rows.length === 0 && !loading && (
               <tr>
                 <td colSpan={9} style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                  Sin liquidaciones.
+                  Sin liquidaciones para {TABS.find(t => t.key === activeTab)?.label}.
+                </td>
+              </tr>
+            )}
+            {loading && (
+              <tr>
+                <td colSpan={9} style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+                  Cargando…
                 </td>
               </tr>
             )}
