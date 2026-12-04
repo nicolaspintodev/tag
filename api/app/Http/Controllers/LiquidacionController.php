@@ -541,6 +541,7 @@ class LiquidacionController extends Controller
         if (! $aplicaIva) {
             return 0;
         }
+
         return round((float) $monto * self::IVA_RATE, 0, PHP_ROUND_HALF_UP);
     }
 
