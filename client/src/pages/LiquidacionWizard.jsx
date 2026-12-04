@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { X, ChevronLeft, Save, FileText } from 'lucide-react';
 import { liquidaciones as liquidacionesResource, viajes as viajesResource } from '../api/resources';
 import StateBar from '../components/ui/StateBar';
@@ -32,8 +32,18 @@ const initialState = {
 
 export default function LiquidacionWizard() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const urlTipoDestino = searchParams.get('tipo_destino');
+
+  const getInitialState = useMemo(() => ({
+    ...initialState,
+    tipo_destino: urlTipoDestino && ['cliente', 'chofer', 'proveedor', 'ambos'].includes(urlTipoDestino)
+      ? urlTipoDestino
+      : initialState.tipo_destino,
+  }), [urlTipoDestino]);
+
   const [vista, setVista] = useState('edicion');
-  const [data, setData] = useState(initialState);
+  const [data, setData] = useState(getInitialState);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [fetchError, setFetchError] = useState('');
