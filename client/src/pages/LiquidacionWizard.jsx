@@ -10,11 +10,13 @@ import LiquidacionSelectionGrid from '../components/grid/LiquidacionSelectionGri
 import { buildSelectionGridColumns } from '../lib/columns/liquidacion';
 import { deriveMontos, deriveMontosSeleccion, computeSelectionSubtotal } from '../lib/liquidacion';
 import { viajesLoadErrorMessage } from '../lib/liquidacionPicker';
+import { formatCurrency } from '../lib/currency';
 
 const STORAGE_KEY = 'liquidacion_wizard_draft';
 
 const initialState = {
   tipo: 'cliente',
+  tipo_destino: 'cliente',
   cliente_id: null,
   proveedor_id: null,
   chofer_id: null,
@@ -105,9 +107,15 @@ export default function LiquidacionWizard() {
   }, [fetchViajes, data.tipo, data.cliente_id, data.proveedor_id, data.chofer_id]);
 
   const handleTipoChange = useCallback((newTipo) => {
+    const tipoDestinoMap = {
+      cliente: 'cliente',
+      chofer: 'chofer',
+      proveedor: 'proveedor',
+    };
     setData(prev => ({
       ...prev,
       tipo: newTipo,
+      tipo_destino: tipoDestinoMap[newTipo] || 'cliente',
       cliente_id: null,
       proveedor_id: null,
       chofer_id: null,
@@ -274,19 +282,20 @@ export default function LiquidacionWizard() {
         </button>
       </div>
 
-      {isEdicion ? (
-        <>
-          <LiquidacionToolbar
-            tipo={data.tipo}
-            cliente={data.cliente}
-            proveedor={data.proveedor}
-            chofer={data.chofer}
-            fecha_emision={data.fecha_emision}
-            onTipoChange={handleTipoChange}
-            onEntityPick={handleEntityPick}
-            onEntityClear={handleEntityClear}
-            onFechaChange={handleFechaChange}
-          />
+          {isEdicion ? (
+            <>
+              <LiquidacionToolbar
+                tipo={data.tipo}
+                tipo_destino={data.tipo_destino}
+                cliente={data.cliente}
+                proveedor={data.proveedor}
+                chofer={data.chofer}
+                fecha_emision={data.fecha_emision}
+                onTipoChange={handleTipoChange}
+                onEntityPick={handleEntityPick}
+                onEntityClear={handleEntityClear}
+                onFechaChange={handleFechaChange}
+              />
 
           <div className="wizard-content" style={{
             padding: '1.5rem',
@@ -307,15 +316,16 @@ export default function LiquidacionWizard() {
 
             {selectedIds.length > 0 && (
               <div style={{ marginTop: '1rem', padding: '1rem', background: 'var(--color-success-bg)', borderRadius: 'var(--radius-md)', color: 'var(--color-success-text)' }}>
-                <strong>{selectedIds.length} viajes seleccionados</strong> — Subtotal: {new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: 0 }).format(subtotal)}
+                <strong>{selectedIds.length} viajes seleccionados</strong> — Subtotal: {formatCurrency(subtotal, { showSymbol: true })}
               </div>
             )}
           </div>
         </>
-      ) : (
+        ) : (
         <LiquidacionPreview
           data={{
             ...data,
+            tipo_destino: data.tipo_destino,
             updateData: (patch) => setData(prev => ({ ...prev, ...patch })),
           }}
           error={error}

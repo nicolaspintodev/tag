@@ -21,6 +21,14 @@ const TIPO_OPTIONS = [
   { value: 'proveedor', label: 'Proveedor' },
 ];
 
+const TIPO_DESTINO_OPTIONS = [
+  { value: '', label: 'Todos' },
+  { value: 'cliente', label: 'Cliente' },
+  { value: 'chofer', label: 'Chofer' },
+  { value: 'proveedor', label: 'Proveedor' },
+  { value: 'ambos', label: 'Ambos' },
+];
+
 const ESTADO_OPTIONS = [
   { value: '', label: 'Todos' },
   { value: 'borrador', label: 'Borrador' },
@@ -50,18 +58,19 @@ const dateRender = (v) => {
   return date.toLocaleDateString('es-AR');
 };
 
+import { formatCurrency } from '../lib/currency';
+
 const currencyRender = (v) => {
   if (!v && v !== 0) return '-';
-  return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: 0 }).format(v);
+  return formatCurrency(v, { showSymbol: true });
 };
 
 const Liquidaciones = () => {
   const [search, setSearch] = useState('');
   const [archivados, setArchivados] = useState(false);
   const [tipoFilter, setTipoFilter] = useState('');
+  const [tipoDestinoFilter, setTipoDestinoFilter] = useState('');
   const [estadoFilter, setEstadoFilter] = useState('');
-  const [selectedKey, setSelectedKey] = useState(null);
-  const [toDelete, setToDelete] = useState(null);
 
   const { rows, saveState, errors, reload, deleteRow, restoreRow, lastAction } =
     useEditableResource(liquidaciones, { rowKey: 'id', canPersist: canPersistLiquidacion });
@@ -70,11 +79,13 @@ const Liquidaciones = () => {
     const searchValue = overrides.searchValue ?? search;
     const archivadosValue = overrides.archivadosValue ?? archivados;
     const tipoValue = overrides.tipoValue ?? tipoFilter;
+    const tipoDestinoValue = overrides.tipoDestinoValue ?? tipoDestinoFilter;
     const estadoValue = overrides.estadoValue ?? estadoFilter;
     return reload({
       search: searchValue || undefined,
       archivados: archivadosValue ? 1 : undefined,
       tipo: tipoValue || undefined,
+      tipo_destino: tipoDestinoValue || undefined,
       estado: estadoValue || undefined,
     });
   };
@@ -92,6 +103,11 @@ const Liquidaciones = () => {
   const handleTipoFilterChange = (value) => {
     setTipoFilter(value);
     fetchRows({ tipoValue: value });
+  };
+
+  const handleTipoDestinoFilterChange = (value) => {
+    setTipoDestinoFilter(value);
+    fetchRows({ tipoDestinoValue: value });
   };
 
   const handleEstadoFilterChange = (value) => {
@@ -128,6 +144,13 @@ const Liquidaciones = () => {
               value={tipoFilter}
               options={TIPO_OPTIONS}
               onChange={(event) => handleTipoFilterChange(event.target.value)}
+              className="filter-select"
+              style={{ width: '140px', marginLeft: '0.5rem' }}
+            />
+            <Select
+              value={tipoDestinoFilter}
+              options={TIPO_DESTINO_OPTIONS}
+              onChange={(event) => handleTipoDestinoFilterChange(event.target.value)}
               className="filter-select"
               style={{ width: '140px', marginLeft: '0.5rem' }}
             />

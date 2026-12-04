@@ -5,16 +5,14 @@ import { liquidaciones as liquidacionesResource } from '../api/resources';
 import { toNumber } from '../lib/liquidacion';
 import { buildPrintView } from '../lib/liquidacionViews';
 import Button from '../components/ui/Button';
+import { formatCurrency } from '../lib/currency';
 
 const dateRender = (v) => {
   if (!v) return '-';
   return new Date(v).toLocaleDateString('es-AR');
 };
 
-const currencyRender = (v) => {
-  const amount = toNumber(v);
-  return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: 0 }).format(amount);
-};
+const money = (value) => formatCurrency(value, { showSymbol: true });
 
 export default function LiquidacionPrint() {
   const { id } = useParams();
@@ -97,27 +95,27 @@ export default function LiquidacionPrint() {
                 <td style={{ padding: '0.3rem', borderRight: '1px solid #ddd', fontFamily: 'monospace' }}>{v.codigo_viaje}</td>
                 <td style={{ padding: '0.3rem', borderRight: '1px solid #ddd' }}>{dateRender(v.fecha_salida)}</td>
                 <td style={{ padding: '0.3rem', borderRight: '1px solid #ddd' }}>{v.origen || '-'} → {v.destino || '-'}</td>
-                <td style={{ padding: '0.3rem', textAlign: 'right', borderRight: '1px solid #ddd' }}>{currencyRender(v.pivot?.monto)}</td>
-                <td style={{ padding: '0.3rem', textAlign: 'right', borderRight: '1px solid #ddd' }}>{currencyRender(v.pivot?.iva_monto)}</td>
-                <td style={{ padding: '0.3rem', textAlign: 'right', fontWeight: 600 }}>{currencyRender(v.pivot?.monto_final ?? v.pivot?.monto)}</td>
+                <td style={{ padding: '0.3rem', textAlign: 'right', borderRight: '1px solid #ddd' }}>{money(v.pivot?.monto)}</td>
+                <td style={{ padding: '0.3rem', textAlign: 'right', borderRight: '1px solid #ddd' }}>{money(v.pivot?.iva_monto)}</td>
+                <td style={{ padding: '0.3rem', textAlign: 'right', fontWeight: 600 }}>{money(v.pivot?.monto_final ?? v.pivot?.monto)}</td>
               </tr>
             ))}
           </tbody>
         </table>
 
         <table style={{ width: '100%', borderCollapse: 'collapse', borderTop: '2px solid #333' }}>
-          <tbody>
+            <tbody>
             <tr>
               <td style={{ width: '60%', padding: '0.4rem', textAlign: 'right', fontWeight: 'bold' }}>Subtotal:</td>
-              <td style={{ width: '40%', padding: '0.4rem', textAlign: 'right' }}>{currencyRender(subtotal)}</td>
+              <td style={{ width: '40%', padding: '0.4rem', textAlign: 'right' }}>{money(subtotal)}</td>
             </tr>
             <tr>
               <td style={{ padding: '0.4rem', textAlign: 'right', fontWeight: 'bold' }}>IVA Total (21%):</td>
-              <td style={{ padding: '0.4rem', textAlign: 'right' }}>{currencyRender(ivaTotal)}</td>
+              <td style={{ padding: '0.4rem', textAlign: 'right' }}>{money(ivaTotal)}</td>
             </tr>
             <tr style={{ borderTop: '2px solid #333' }}>
               <td style={{ padding: '0.5rem', textAlign: 'right', fontWeight: 'bold', fontSize: '11pt' }}>TOTAL GENERAL:</td>
-              <td style={{ padding: '0.5rem', textAlign: 'right', fontWeight: 'bold', fontSize: '11pt' }}>{currencyRender(total)}</td>
+              <td style={{ padding: '0.5rem', textAlign: 'right', fontWeight: 'bold', fontSize: '11pt' }}>{money(total)}</td>
             </tr>
           </tbody>
         </table>

@@ -23,6 +23,7 @@ class Unidad extends Model
         'numero',
         'vtv_vencimiento',
         'seguro_vencimiento',
+        'vencimiento_senasa',
         'activo',
     ];
 
@@ -31,6 +32,7 @@ class Unidad extends Model
         return [
             'vtv_vencimiento' => 'date',
             'seguro_vencimiento' => 'date',
+            'vencimiento_senasa' => 'date',
             'activo' => 'boolean',
             'tipo' => 'string',
         ];

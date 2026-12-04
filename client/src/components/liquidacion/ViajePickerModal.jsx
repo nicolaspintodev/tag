@@ -4,17 +4,14 @@ import Button from '../ui/Button';
 import { liquidaciones } from '../../api/resources';
 import { montoBaseViaje } from '../../lib/liquidacion';
 import { montoLabelVista } from '../../lib/liquidacionViews';
+import { formatCurrency } from '../../lib/currency';
 
 const dateRender = (value) => {
   if (!value) return '-';
   return new Date(value).toLocaleDateString('es-AR');
 };
 
-const money = (value) => new Intl.NumberFormat('es-AR', {
-  style: 'currency',
-  currency: 'ARS',
-  minimumFractionDigits: 0,
-}).format(value);
+const money = (value) => formatCurrency(value, { showSymbol: true });
 
 export default function ViajePickerModal({ liquidacionId, tipo = 'cliente', onConfirm, onClose }) {
   const [request, setRequest] = useState({ id: liquidacionId, viajes: [], loading: true, error: '' });

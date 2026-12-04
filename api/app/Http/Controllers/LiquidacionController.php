@@ -25,6 +25,15 @@ class LiquidacionController extends Controller
             $query->where('tipo', $request->get('tipo'));
         }
 
+        if ($request->filled('tipo_destino')) {
+            $tipoDestino = $request->get('tipo_destino');
+            if ($tipoDestino === 'ambos') {
+                // No filtrar, mostrar todos
+            } else {
+                $query->where('tipo_destino', $tipoDestino);
+            }
+        }
+
         if ($request->has('cliente_id')) {
             $query->where('cliente_id', $request->get('cliente_id'));
         }
@@ -54,6 +63,7 @@ class LiquidacionController extends Controller
     {
         $validated = $request->validate([
             'tipo' => 'required|string|in:cliente,proveedor,chofer',
+            'tipo_destino' => 'nullable|string|in:cliente,chofer,proveedor,ambos',
             'cliente_id' => 'nullable|exists:clientes,id',
             'proveedor_id' => 'nullable|exists:proveedores,id',
             'chofer_id' => 'nullable|exists:choferes,id',
@@ -65,6 +75,16 @@ class LiquidacionController extends Controller
             'viajes.*.monto' => 'nullable|numeric|min:0',
             'viajes.*.iva_monto' => 'nullable|numeric|min:0',
         ]);
+
+        // Determinar tipo_destino basado en tipo si no se proporciona
+        if (empty($validated['tipo_destino'])) {
+            $validated['tipo_destino'] = match ($validated['tipo']) {
+                'cliente' => 'cliente',
+                'chofer' => 'chofer',
+                'proveedor' => 'proveedor',
+                default => 'cliente',
+            };
+        }
 
         if ($validated['tipo'] === 'cliente' && empty($validated['cliente_id'])) {
             return response()->json(['message' => 'cliente_id es requerido para liquidaciones de cliente'], 422);
@@ -87,10 +107,13 @@ class LiquidacionController extends Controller
 
         if (! empty($viajesData)) {
             $itemsToAttach = [];
+            $aplicaIva = $liquidacion->tipo->value === 'cliente' && $liquidacion->cliente
+                ? $liquidacion->cliente->aplica_iva
+                : ($liquidacion->tipo->value === 'cliente');
             foreach ($viajesData as $item) {
                 $viaje = Viaje::findOrFail($item['viaje_id']);
                 $monto = $item['monto'] ?? $this->precioSugerido($viaje, $liquidacion->tipo->value);
-                $ivaMonto = $this->calcularIva($monto);
+                $ivaMonto = $this->calcularIva($monto, $aplicaIva);
 
                 $itemsToAttach[$viaje->id] = ['monto' => $monto, 'iva_monto' => $ivaMonto];
             }
@@ -110,7 +133,8 @@ class LiquidacionController extends Controller
     {
         $liquidacion = Liquidacion::withTrashed()
             ->with(['cliente', 'proveedor', 'chofer', 'viajes' => function ($q) {
-                $q->with(['chofer', 'unidades', 'cliente', 'documento', 'gastos', 'anticipos']);
+                $q->with(['chofer', 'unidades', 'cliente', 'documento', 'gastos', 'anticipos'])
+                    ->orderBy('fecha_salida', 'asc');
             }, 'factura'])
             ->findOrFail($id);
 
@@ -206,7 +230,7 @@ class LiquidacionController extends Controller
         $query->whereNotIn('viajes.id', $viajesYaEnMismoTipo);
 
         $viajes = $query->with(['cliente', 'proveedor', 'unidades', 'chofer', 'documento', 'gastos', 'anticipos'])
-            ->orderBy('fecha_salida', 'desc')
+            ->orderBy('fecha_salida', 'asc')
             ->get();
 
         return response()->json($viajes);
@@ -227,10 +251,13 @@ class LiquidacionController extends Controller
             'viajes.*.iva_monto' => 'nullable|numeric|min:0',
         ]);
 
+        $aplicaIva = $liquidacion->tipo->value === 'cliente' && $liquidacion->cliente
+            ? $liquidacion->cliente->aplica_iva
+            : ($liquidacion->tipo->value === 'cliente');
         foreach ($validated['viajes'] as $item) {
             $viaje = Viaje::findOrFail($item['viaje_id']);
             $monto = $item['monto'] ?? $this->precioSugerido($viaje, $liquidacion->tipo->value);
-            $ivaMonto = $item['iva_monto'] ?? 0;
+            $ivaMonto = $item['iva_monto'] ?? $this->calcularIva($monto, $aplicaIva);
 
             $liquidacion->viajes()->attach($item['viaje_id'], ['monto' => $monto, 'iva_monto' => $ivaMonto]);
         }
@@ -267,10 +294,18 @@ class LiquidacionController extends Controller
             'monto' => 'required|numeric|min:0',
         ]);
 
-        DB::transaction(function () use ($liquidacion, $viajeId, $validated) {
-            $viaje = $liquidacion->viajes()->findOrFail($viajeId);
+        $aplicaIva = $liquidacion->tipo->value === 'cliente' && $liquidacion->cliente
+            ? $liquidacion->cliente->aplica_iva
+            : ($liquidacion->tipo->value === 'cliente');
 
-            $liquidacion->viajes()->updateExistingPivot($viajeId, ['monto' => $validated['monto']]);
+        DB::transaction(function () use ($liquidacion, $viajeId, $validated, $aplicaIva) {
+            $viaje = $liquidacion->viajes()->findOrFail($viajeId);
+            $ivaMonto = $this->calcularIva($validated['monto'], $aplicaIva);
+
+            $liquidacion->viajes()->updateExistingPivot($viajeId, [
+                'monto' => $validated['monto'],
+                'iva_monto' => $ivaMonto,
+            ]);
             $this->sincronizarPrecioViaje($viaje, $liquidacion->tipo, $validated['monto']);
             $this->recalcularTotal($liquidacion);
         });
@@ -401,9 +436,12 @@ class LiquidacionController extends Controller
                 'fecha_emision' => $validated['fecha_emision'],
             ]);
 
-            $sync = $viajeIds->mapWithKeys(function ($viajeId) use ($validated) {
+            $aplicaIva = $liquidacion->tipo->value === 'cliente' && $liquidacion->cliente
+                ? $liquidacion->cliente->aplica_iva
+                : ($liquidacion->tipo->value === 'cliente');
+            $sync = $viajeIds->mapWithKeys(function ($viajeId) use ($validated, $aplicaIva) {
                 $item = collect($validated['viajes'])->firstWhere('viaje_id', $viajeId);
-                $ivaCalculado = $this->calcularIva($item['monto']);
+                $ivaCalculado = $this->calcularIva($item['monto'], $aplicaIva);
 
                 return [$viajeId => [
                     'monto' => $item['monto'],
@@ -498,8 +536,11 @@ class LiquidacionController extends Controller
         return response()->json($liquidacion->load(['factura', 'viajes']), 201);
     }
 
-    private function calcularIva($monto): float
+    private function calcularIva($monto, bool $aplicaIva = true): float
     {
+        if (! $aplicaIva) {
+            return 0;
+        }
         return round((float) $monto * self::IVA_RATE, 0, PHP_ROUND_HALF_UP);
     }
 
