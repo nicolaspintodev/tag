@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
-import { Search, X, FileText, Filter } from 'lucide-react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { Search, X, FileText } from 'lucide-react';
 import LiquidacionDetailModal from '../components/liquidacion/LiquidacionDetailModal';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import Button from '../components/ui/Button';
@@ -29,9 +29,9 @@ const ESTADO_OPTIONS = [
 ];
 
 const TABS = [
-  { key: 'cliente', label: 'Cliente', icon: '👥' },
-  { key: 'chofer', label: 'Chofer', icon: '🚛' },
-  { key: 'proveedor', label: 'Proveedor', icon: '🏢' },
+  { key: 'cliente', label: 'Cliente' },
+  { key: 'chofer', label: 'Chofer' },
+  { key: 'proveedor', label: 'Proveedor' },
 ];
 
 const tipoBadge = (tipo) => {
@@ -79,7 +79,7 @@ const Liquidaciones = () => {
 
   const tabKey = activeTab;
 
-  const { rows, saveState, errors, reload, deleteRow, restoreRow, lastAction, loading } =
+  const { rows: allRows, saveState, errors, reload, deleteRow, restoreRow, lastAction, loading } =
     useEditableResource(liquidaciones, { rowKey: 'id', canPersist: canPersistLiquidacion });
 
   const fetchRows = useCallback((overrides = {}) => {
@@ -100,6 +100,15 @@ const Liquidaciones = () => {
     localStorage.setItem('liquidaciones_active_tab', activeTab);
     fetchRows();
   }, [activeTab, fetchRows]);
+
+  const rows = useMemo(() => {
+    return allRows.filter((row) => {
+      if (tabKey === 'cliente') return row.tipo_destino === 'cliente';
+      if (tabKey === 'chofer') return row.tipo_destino === 'chofer';
+      if (tabKey === 'proveedor') return row.tipo_destino === 'proveedor';
+      return true;
+    });
+  }, [allRows, tabKey]);
 
   const toggleArchivados = (checked) => {
     setArchivados(checked);
@@ -176,7 +185,15 @@ const Liquidaciones = () => {
           </div>
         </div>
 
-        <div className="tab-bar" style={{ display: 'flex', gap: '0.25rem', padding: '0.5rem 0', borderBottom: '1px solid var(--border-color)', marginTop: '0.5rem' }}>
+        <div className="tab-bar" style={{
+          display: 'flex',
+          gap: 0,
+          padding: '0 0 0 0.5rem',
+          borderBottom: '2px solid var(--border-color)',
+          marginTop: '0.5rem',
+          position: 'relative',
+          zIndex: 1,
+        }}>
           {TABS.map((tab) => (
             <button
               key={tab.key}
@@ -184,28 +201,42 @@ const Liquidaciones = () => {
               className={`tab-btn ${activeTab === tab.key ? 'active' : ''}`}
               onClick={() => handleTabChange(tab.key)}
               style={{
-                padding: '0.5rem 1rem',
-                border: 'none',
-                background: activeTab === tab.key ? 'var(--color-primary-bg)' : 'transparent',
-                color: activeTab === tab.key ? 'var(--color-primary)' : 'var(--text-muted)',
-                borderRadius: '6px 6px 0 0',
+                padding: '0.625rem 1.25rem',
+                background: activeTab === tab.key ? 'var(--bg-primary)' : 'var(--bg-tertiary)',
+                color: activeTab === tab.key ? 'var(--text-primary)' : 'var(--text-muted)',
+                borderRadius: '8px 8px 0 0',
                 cursor: 'pointer',
-                fontWeight: activeTab === tab.key ? 600 : 400,
-                fontSize: '0.85rem',
+                fontWeight: activeTab === tab.key ? 600 : 500,
+                fontSize: '0.875rem',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.4rem',
                 transition: 'all 0.15s ease',
+                marginRight: '2px',
+                marginBottom: '-2px',
+                border: '1px solid var(--border-color)',
+                borderBottom: 'none',
+                boxShadow: activeTab === tab.key ? '0 -2px 8px rgba(0,0,0,0.05)' : 'none',
+                zIndex: activeTab === tab.key ? 2 : 1,
+              }}
+              onMouseEnter={(e) => {
+                if (activeTab !== tab.key) {
+                  e.currentTarget.style.background = 'var(--bg-secondary)';
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (activeTab !== tab.key) {
+                  e.currentTarget.style.background = 'var(--bg-tertiary)';
+                }
               }}
             >
-              <span>{tab.icon}</span>
               <span>{tab.label}</span>
             </button>
           ))}
         </div>
       </div>
 
-      <div className="table-container">
+      <div className="table-container" style={{ borderTop: 'none' }}>
         <table className="datatable">
           <thead>
             <tr>
