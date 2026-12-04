@@ -224,6 +224,7 @@ export default function LiquidacionWizard() {
 
       const payload = {
         tipo: data.tipo,
+        tipo_destino: data.tipo_destino,
         [entityIdKey]: entityIdValue,
         fecha_emision: data.fecha_emision,
         notas: data.notas || undefined,
