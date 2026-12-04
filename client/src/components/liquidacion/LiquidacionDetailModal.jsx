@@ -225,7 +225,7 @@ export default function LiquidacionDetailModal({ liquidacionId, open, onClose, o
                 <label>Entidad</label>
                   <strong>{entidadNombre(draft.entidad, draft.tipo)}</strong>
               </div>
-              <div className="detail-modal-field">
+              <div className="detail-modal-field" style={{ alignItems: 'center' }}>
                 <label>Viajes incluidos</label>
                 <strong>{draft.viajes.length}</strong>
               </div>
