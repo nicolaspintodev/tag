@@ -30,11 +30,19 @@ class Cliente extends Model
         'contacto',
         'notas',
         'condicion_iva',
+        'aplica_iva',
         'ingresos_brutos',
         'localidad',
         'provincia',
         'codigo_postal',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'aplica_iva' => 'boolean',
+        ];
+    }
 
     public function getNombreMostrarAttribute(): string
     {
