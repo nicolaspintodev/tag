@@ -71,6 +71,8 @@ const Liquidaciones = () => {
   const [tipoFilter, setTipoFilter] = useState('');
   const [tipoDestinoFilter, setTipoDestinoFilter] = useState('');
   const [estadoFilter, setEstadoFilter] = useState('');
+  const [selectedKey, setSelectedKey] = useState(null);
+  const [toDelete, setToDelete] = useState(null);
 
   const { rows, saveState, errors, reload, deleteRow, restoreRow, lastAction } =
     useEditableResource(liquidaciones, { rowKey: 'id', canPersist: canPersistLiquidacion });
