@@ -50,9 +50,11 @@ const dateRender = (v) => {
   return date.toLocaleDateString('es-AR');
 };
 
+import { formatCurrency } from '../lib/currency';
+
 const currencyRender = (v) => {
   if (!v && v !== 0) return '-';
-  return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: 0 }).format(v);
+  return formatCurrency(v, { showSymbol: true });
 };
 
 const Liquidaciones = () => {

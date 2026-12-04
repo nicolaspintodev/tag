@@ -10,6 +10,7 @@ import LiquidacionSelectionGrid from '../components/grid/LiquidacionSelectionGri
 import { buildSelectionGridColumns } from '../lib/columns/liquidacion';
 import { deriveMontos, deriveMontosSeleccion, computeSelectionSubtotal } from '../lib/liquidacion';
 import { viajesLoadErrorMessage } from '../lib/liquidacionPicker';
+import { formatCurrency } from '../lib/currency';
 
 const STORAGE_KEY = 'liquidacion_wizard_draft';
 
@@ -307,7 +308,7 @@ export default function LiquidacionWizard() {
 
             {selectedIds.length > 0 && (
               <div style={{ marginTop: '1rem', padding: '1rem', background: 'var(--color-success-bg)', borderRadius: 'var(--radius-md)', color: 'var(--color-success-text)' }}>
-                <strong>{selectedIds.length} viajes seleccionados</strong> — Subtotal: {new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: 0 }).format(subtotal)}
+                <strong>{selectedIds.length} viajes seleccionados</strong> — Subtotal: {formatCurrency(subtotal, { showSymbol: true })}
               </div>
             )}
           </div>

@@ -1,12 +1,9 @@
 import { AlertTriangle } from 'lucide-react';
 import Input from '../ui/Input';
 import { buildPreviewView } from '../../lib/liquidacionPreview';
+import { formatCurrency } from '../../lib/currency';
 
-const money = (value) => new Intl.NumberFormat('es-AR', {
-  style: 'currency',
-  currency: 'ARS',
-  minimumFractionDigits: 0,
-}).format(value);
+const money = (value) => formatCurrency(value, { showSymbol: true });
 
 export default function LiquidacionPreview({
   data,
