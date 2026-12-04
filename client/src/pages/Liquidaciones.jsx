@@ -103,9 +103,10 @@ const Liquidaciones = () => {
 
   const rows = useMemo(() => {
     return allRows.filter((row) => {
-      if (tabKey === 'cliente') return row.tipo_destino === 'cliente';
-      if (tabKey === 'chofer') return row.tipo_destino === 'chofer';
-      if (tabKey === 'proveedor') return row.tipo_destino === 'proveedor';
+      const td = row.tipo_destino;
+      if (tabKey === 'cliente') return td === 'cliente' || td === 'ambos';
+      if (tabKey === 'chofer') return td === 'chofer' || td === 'ambos';
+      if (tabKey === 'proveedor') return td === 'proveedor' || td === 'ambos';
       return true;
     });
   }, [allRows, tabKey]);
