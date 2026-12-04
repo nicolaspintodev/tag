@@ -25,6 +25,15 @@ class LiquidacionController extends Controller
             $query->where('tipo', $request->get('tipo'));
         }
 
+        if ($request->filled('tipo_destino')) {
+            $tipoDestino = $request->get('tipo_destino');
+            if ($tipoDestino === 'ambos') {
+                // No filtrar, mostrar todos
+            } else {
+                $query->where('tipo_destino', $tipoDestino);
+            }
+        }
+
         if ($request->has('cliente_id')) {
             $query->where('cliente_id', $request->get('cliente_id'));
         }
@@ -54,6 +63,7 @@ class LiquidacionController extends Controller
     {
         $validated = $request->validate([
             'tipo' => 'required|string|in:cliente,proveedor,chofer',
+            'tipo_destino' => 'nullable|string|in:cliente,chofer,proveedor,ambos',
             'cliente_id' => 'nullable|exists:clientes,id',
             'proveedor_id' => 'nullable|exists:proveedores,id',
             'chofer_id' => 'nullable|exists:choferes,id',
@@ -65,6 +75,16 @@ class LiquidacionController extends Controller
             'viajes.*.monto' => 'nullable|numeric|min:0',
             'viajes.*.iva_monto' => 'nullable|numeric|min:0',
         ]);
+
+        // Determinar tipo_destino basado en tipo si no se proporciona
+        if (empty($validated['tipo_destino'])) {
+            $validated['tipo_destino'] = match ($validated['tipo']) {
+                'cliente' => 'cliente',
+                'chofer' => 'chofer',
+                'proveedor' => 'proveedor',
+                default => 'cliente',
+            };
+        }
 
         if ($validated['tipo'] === 'cliente' && empty($validated['cliente_id'])) {
             return response()->json(['message' => 'cliente_id es requerido para liquidaciones de cliente'], 422);

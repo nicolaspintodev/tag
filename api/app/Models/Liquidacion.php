@@ -18,6 +18,7 @@ class Liquidacion extends Model
     protected $fillable = [
         'numero',
         'tipo',
+        'tipo_destino',
         'cliente_id',
         'proveedor_id',
         'chofer_id',
@@ -32,6 +33,7 @@ class Liquidacion extends Model
     {
         return [
             'tipo' => TipoLiquidacion::class,
+            'tipo_destino' => 'string',
             'fecha_emision' => 'date',
             'total' => 'decimal:2',
         ];

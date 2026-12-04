@@ -100,6 +100,7 @@ export default function LiquidacionDetailModal({ liquidacionId, open, onClose, o
   const totals = useMemo(() => computeDetailTotals(draft?.viajes ?? []), [draft]);
   const hasInvalidAmount = hasInvalidDetailAmount(draft?.viajes ?? []);
   const tipo = draft?.tipo ?? detail?.tipo ?? 'cliente';
+  const tipoDestino = draft?.tipo_destino ?? detail?.tipo_destino ?? tipo;
 
   const close = () => {
     if (dirty && isBorrador) {
@@ -272,7 +273,7 @@ export default function LiquidacionDetailModal({ liquidacionId, open, onClose, o
                       <th>Fecha</th>
                       <th>Origen → Destino</th>
                       <th>Estado</th>
-                      <th>{montoLabelVista(draft.tipo, 'detalle')}</th>
+                      <th>{montoLabelVista(tipoDestino, 'detalle')}</th>
                       <th>IVA</th>
                       <th>Subtotal</th>
                       <th />
