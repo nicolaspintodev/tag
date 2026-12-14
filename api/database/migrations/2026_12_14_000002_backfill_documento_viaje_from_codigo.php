@@ -1,7 +1,8 @@
 <?php
 
+use App\Models\DocumentoViaje;
+use App\Models\Viaje;
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -10,22 +11,22 @@ return new class extends Migration
      */
     public function up(): void
     {
-        $viajes = DB::table('viajes')->whereNotNull('id')->get(['id', 'proveedor_id']);
+        Viaje::whereNotNull('id')->chunkById(200, function ($viajes) {
+            foreach ($viajes as $viaje) {
+                $prefix = $viaje->proveedor_id ? 'T-' : 'P-';
+                $numero = $prefix . str_pad($viaje->id, 5, '0', 0);
+                $timestamp = date('Y-m-d H:i:s');
 
-        foreach ($viajes as $viaje) {
-            $prefix = $viaje->proveedor_id ? 'T-' : 'P-';
-            $numero = $prefix . str_pad($viaje->id, 5, '0', 0);
-            $timestamp = date('Y-m-d H:i:s');
-
-            DB::table('documento_viaje')->insert([
-                'viaje_id' => $viaje->id,
-                'nombre' => 'Documento principal',
-                'numero' => $numero,
-                'orden' => 0,
-                'created_at' => $timestamp,
-                'updated_at' => $timestamp,
-            ]);
-        }
+                DocumentoViaje::create([
+                    'viaje_id' => $viaje->id,
+                    'nombre' => 'Documento principal',
+                    'numero' => $numero,
+                    'orden' => 0,
+                    'created_at' => $timestamp,
+                    'updated_at' => $timestamp,
+                ]);
+            }
+        });
     }
 
     /**
@@ -33,6 +34,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        DB::table('documento_viaje')->where('nombre', 'Documento principal')->delete();
+        DocumentoViaje::where('nombre', 'Documento principal')->delete();
     }
 };
