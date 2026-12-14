@@ -13,7 +13,6 @@ return new class extends Migration
                 $prefix = $viaje->proveedor_id ? 'T-' : 'P-';
                 $numero = $prefix . str_pad($viaje->id, 5, '0', 0);
                 $timestamp = date('Y-m-d H:i:s');
-
                 DocumentoViaje::create([
                     'viaje_id' => $viaje->id,
                     'nombre' => 'Documento principal',
