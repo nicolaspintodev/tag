@@ -12,14 +12,15 @@ return new class extends Migration
         foreach ($viajes as $viaje) {
             $prefix = $viaje->proveedor_id ? 'T-' : 'P-';
             $numero = $prefix . str_pad($viaje->id, 5, '0', STR_PAD_LEFT);
+            $timestamp = date('Y-m-d H:i:s');
 
             DB::table('documento_viaje')->insert([
                 'viaje_id' => $viaje->id,
                 'nombre' => 'Documento principal',
                 'numero' => $numero,
                 'orden' => 0,
-                'created_at' => now(),
-                'updated_at' => now(),
+                'created_at' => $timestamp,
+                'updated_at' => $timestamp,
             ]);
         }
     }
