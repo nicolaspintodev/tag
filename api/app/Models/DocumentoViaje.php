@@ -38,4 +38,3 @@ class DocumentoViaje extends Model
     }
 }
 
-
