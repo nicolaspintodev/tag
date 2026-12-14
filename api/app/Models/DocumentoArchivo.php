@@ -11,6 +11,7 @@ class DocumentoArchivo extends Model
 
     protected $fillable = [
         'documento_id',
+        'documento_viaje_id',
         'archivo_path',
         'archivo_nombre',
         'archivo_mime',
@@ -20,5 +21,10 @@ class DocumentoArchivo extends Model
     public function documento(): BelongsTo
     {
         return $this->belongsTo(Documento::class);
+    }
+
+    public function documentoViaje(): BelongsTo
+    {
+        return $this->belongsTo(DocumentoViaje::class, 'documento_viaje_id');
     }
 }

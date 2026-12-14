@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ChoferController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\DocumentoController;
+use App\Http\Controllers\DocumentoViajeController;
 use App\Http\Controllers\FacturaController;
 use App\Http\Controllers\GastoController;
 use App\Http\Controllers\HealthController;
@@ -62,4 +63,11 @@ Route::middleware('auth:sanctum')->group(function () {
     // Documento file uploads
     Route::post('/documentos/{id}/archivos', [DocumentoController::class, 'storeArchivo']);
     Route::delete('/documentos/{documentoId}/archivos/{archivoId}', [DocumentoController::class, 'destroyArchivo']);
+
+    // Documento Viaje
+    Route::get('/viajes/{viaje}/documentos', [DocumentoViajeController::class, 'index']);
+    Route::post('/viajes/{viaje}/documentos', [DocumentoViajeController::class, 'store']);
+    Route::patch('/documentos-viaje/{id}', [DocumentoViajeController::class, 'update']);
+    Route::delete('/documentos-viaje/{id}', [DocumentoViajeController::class, 'destroy']);
+    Route::post('/viajes/{viaje}/documentos/reorder', [DocumentoViajeController::class, 'reorder']);
 });
