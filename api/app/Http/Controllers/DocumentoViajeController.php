@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\DocumentoViaje;
 use App\Models\Viaje;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 
 class DocumentoViajeController extends Controller
 {
