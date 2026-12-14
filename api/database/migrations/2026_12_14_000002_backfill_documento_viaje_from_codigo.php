@@ -20,7 +20,7 @@ return new class extends Migration
                     'numero' => $numero,
                     'orden' => 0,
                     'created_at' => $timestamp,
-                    'updated_at' => $timestamp,
+                    'updated_at' => $timestamp
                 ]);
             }
         });
