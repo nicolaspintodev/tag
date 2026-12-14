@@ -13,8 +13,8 @@ return new class extends Migration
                 id,
                 'Documento principal',
                 CASE 
-                    WHEN proveedor_id IS NOT NULL THEN 'T-' || printf('%05d', id)
-                    ELSE 'P-' || printf('%05d', id)
+                    WHEN proveedor_id IS NOT NULL THEN CONCAT('T-', LPAD(id, 5, '0'))
+                    ELSE CONCAT('P-', LPAD(id, 5, '0'))
                 END,
                 0,
                 CURRENT_TIMESTAMP,
