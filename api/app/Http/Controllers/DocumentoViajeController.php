@@ -76,3 +76,4 @@ class DocumentoViajeController extends Controller
         return response()->json(['message' => 'Orden actualizado']);
     }
 }
+
