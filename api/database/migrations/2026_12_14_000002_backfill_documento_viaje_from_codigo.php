@@ -7,25 +7,25 @@ return new class extends Migration
 {
     public function up(): void
     {
-        DB::statement("
-            INSERT INTO documento_viaje (viaje_id, nombre, numero, orden, created_at, updated_at)
-            SELECT 
-                id,
-                'Documento principal',
-                CASE 
-                    WHEN proveedor_id IS NOT NULL THEN CONCAT('T-', LPAD(id, 5, '0'))
-                    ELSE CONCAT('P-', LPAD(id, 5, '0'))
-                END,
-                0,
-                CURRENT_TIMESTAMP,
-                CURRENT_TIMESTAMP
-            FROM viajes
-            WHERE id IS NOT NULL
-        ");
+        $viajes = DB::table('viajes')->whereNotNull('id')->get(['id', 'proveedor_id']);
+
+        foreach ($viajes as $viaje) {
+            $prefix = $viaje->proveedor_id ? 'T-' : 'P-';
+            $numero = $prefix . str_pad($viaje->id, 5, '0', STR_PAD_LEFT);
+
+            DB::table('documento_viaje')->insert([
+                'viaje_id' => $viaje->id,
+                'nombre' => 'Documento principal',
+                'numero' => $numero,
+                'orden' => 0,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
     }
 
     public function down(): void
     {
-        DB::statement("DELETE FROM documento_viaje WHERE nombre = 'Documento principal'");
+        DB::table('documento_viaje')->where('nombre', 'Documento principal')->delete();
     }
 };
