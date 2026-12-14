@@ -10,23 +10,21 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Poblar documento_viaje para viajes existentes
-        $viajes = DB::table('viajes')->whereNotNull('id')->get(['id', 'proveedor_id']);
-
-        foreach ($viajes as $viaje) {
-            $prefix = $viaje->proveedor_id ? 'T-' : 'P-';
-            $numero = $prefix . str_pad($viaje->id, 5, '0', STR_PAD_LEFT);
-            $timestamp = date('Y-m-d H:i:s');
-
-            DB::table('documento_viaje')->insert([
-                'viaje_id' => $viaje->id,
-                'nombre' => 'Documento principal',
-                'numero' => $numero,
-                'orden' => 0,
-                'created_at' => $timestamp,
-                'updated_at' => $timestamp,
-            ]);
-        }
+        DB::statement("
+            INSERT INTO documento_viaje (viaje_id, nombre, numero, orden, created_at, updated_at)
+            SELECT 
+                id,
+                'Documento principal',
+                CASE 
+                    WHEN proveedor_id IS NOT NULL THEN CONCAT('T-', LPAD(id, 5, '0'))
+                    ELSE CONCAT('P-', LPAD(id, 5, '0'))
+                END,
+                0,
+                CURRENT_TIMESTAMP,
+                CURRENT_TIMESTAMP
+            FROM viajes
+            WHERE id IS NOT NULL
+        ");
     }
 
     /**
@@ -34,6 +32,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        DB::table('documento_viaje')->where('nombre', 'Documento principal')->delete();
+        DB::statement("DELETE FROM documento_viaje WHERE nombre = 'Documento principal'");
     }
 };
