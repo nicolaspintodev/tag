@@ -37,4 +37,3 @@ class DocumentoViaje extends Model
         return $this->hasMany(DocumentoArchivo::class, 'documento_viaje_id');
     }
 }
-
