@@ -17,14 +17,16 @@ return new class extends Migration
             $numero = $prefix . str_pad($viaje->id, 5, '0', 0);
             $timestamp = date('Y-m-d H:i:s');
 
-            DB::table('documento_viaje')->insert([
+            $data = [
                 'viaje_id' => $viaje->id,
                 'nombre' => 'Documento principal',
                 'numero' => $numero,
                 'orden' => 0,
                 'created_at' => $timestamp,
                 'updated_at' => $timestamp,
-            ]);
+            ];
+
+            DB::table('documento_viaje')->insert($data);
         }
     }
 
