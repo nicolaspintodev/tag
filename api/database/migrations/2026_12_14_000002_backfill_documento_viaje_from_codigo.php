@@ -19,8 +19,8 @@ return new class extends Migration
                     ELSE 'P-' || printf('%05d', id)
                 END,
                 0,
-                NOW(),
-                NOW()
+                CURRENT_TIMESTAMP,
+                CURRENT_TIMESTAMP
             FROM viajes
             WHERE id IS NOT NULL
         ");
