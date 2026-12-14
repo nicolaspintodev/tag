@@ -14,7 +14,7 @@ return new class extends Migration
 
         foreach ($viajes as $viaje) {
             $prefix = $viaje->proveedor_id ? 'T-' : 'P-';
-            $numero = $prefix . str_pad($viaje->id, 5, '0', 0);
+            $numero = sprintf('%s%05d', $prefix, $viaje->id);
             $timestamp = date('Y-m-d H:i:s');
 
             $data = [
