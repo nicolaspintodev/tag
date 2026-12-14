@@ -42,6 +42,7 @@ export const buildUnidadesGridColumns = (proveedorOptions = [PROVEEDOR_OPTION]) 
     { id: 'proveedor_id', accessor: 'proveedor_id', header: 'Proveedor', type: 'select', editable: true, options: proveedorOptions, width: '180px', render: (v) => labels[v] ?? 'Propio' },
     { id: 'vtv_vencimiento', accessor: 'vtv_vencimiento', header: 'VTV', type: 'date', editable: true, width: '120px', className: 'mono', render: dateRender },
     { id: 'seguro_vencimiento', accessor: 'seguro_vencimiento', header: 'Seguro', type: 'date', editable: true, width: '120px', className: 'mono', render: dateRender },
+    { id: 'vencimiento_senasa', accessor: 'vencimiento_senasa', header: 'SENASA', type: 'date', editable: true, width: '120px', className: 'mono', render: dateRender },
     { id: 'activo', accessor: 'activo', header: 'Activo', type: 'boolean', editable: true, width: '90px' },
   ];
 };
@@ -62,6 +63,7 @@ export const buildUnidadesDetailFields = (proveedorOptions = [PROVEEDOR_OPTION])
   // Documentación
   { id: 'vtv_vencimiento', label: 'VTV Vence', type: 'date', section: 'Documentación' },
   { id: 'seguro_vencimiento', label: 'Seguro Vence', type: 'date', section: 'Documentación' },
+  { id: 'vencimiento_senasa', label: 'SENASA Vence', type: 'date', section: 'Documentación' },
 ];
 
 export { TIPO_OPTIONS, PROVEEDOR_OPTION };

@@ -145,6 +145,13 @@ const Clientes = () => {
                             value={selected[field.id] ?? ''}
                             onChange={(event) => updateCell(selected.id, field.id, event.target.value)}
                           />
+                        ) : field.type === 'boolean' ? (
+                          <input
+                            type="checkbox"
+                            className="modal-detail-checkbox"
+                            checked={Boolean(selected[field.id])}
+                            onChange={(event) => updateCell(selected.id, field.id, event.target.checked)}
+                          />
                         ) : (
                           <Input
                             type="text"

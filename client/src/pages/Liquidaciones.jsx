@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Search, X, FileText } from 'lucide-react';
 import LiquidacionDetailModal from '../components/liquidacion/LiquidacionDetailModal';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
@@ -21,19 +21,17 @@ const TIPO_OPTIONS = [
   { value: 'proveedor', label: 'Proveedor' },
 ];
 
-const TIPO_DESTINO_OPTIONS = [
-  { value: '', label: 'Todos' },
-  { value: 'cliente', label: 'Cliente' },
-  { value: 'chofer', label: 'Chofer' },
-  { value: 'proveedor', label: 'Proveedor' },
-  { value: 'ambos', label: 'Ambos' },
-];
-
 const ESTADO_OPTIONS = [
   { value: '', label: 'Todos' },
   { value: 'borrador', label: 'Borrador' },
   { value: 'pendiente', label: 'Pendiente' },
   { value: 'facturada', label: 'Facturada' },
+];
+
+const TABS = [
+  { key: 'cliente', label: 'Cliente' },
+  { key: 'chofer', label: 'Chofer' },
+  { key: 'proveedor', label: 'Proveedor' },
 ];
 
 const tipoBadge = (tipo) => {
@@ -69,26 +67,52 @@ const Liquidaciones = () => {
   const [search, setSearch] = useState('');
   const [archivados, setArchivados] = useState(false);
   const [tipoFilter, setTipoFilter] = useState('');
-  const [tipoDestinoFilter, setTipoDestinoFilter] = useState('');
   const [estadoFilter, setEstadoFilter] = useState('');
+  const [activeTab, setActiveTab] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('liquidaciones_active_tab') || 'cliente';
+    }
+    return 'cliente';
+  });
+  const [selectedKey, setSelectedKey] = useState(null);
+  const [toDelete, setToDelete] = useState(null);
 
-  const { rows, saveState, errors, reload, deleteRow, restoreRow, lastAction } =
+  const tabKey = activeTab;
+
+  const { rows: allRows, saveState, errors, reload, deleteRow, restoreRow, lastAction, loading } =
     useEditableResource(liquidaciones, { rowKey: 'id', canPersist: canPersistLiquidacion });
 
-  const fetchRows = (overrides = {}) => {
+  const fetchRows = useCallback((overrides = {}) => {
     const searchValue = overrides.searchValue ?? search;
     const archivadosValue = overrides.archivadosValue ?? archivados;
     const tipoValue = overrides.tipoValue ?? tipoFilter;
-    const tipoDestinoValue = overrides.tipoDestinoValue ?? tipoDestinoFilter;
     const estadoValue = overrides.estadoValue ?? estadoFilter;
     return reload({
       search: searchValue || undefined,
       archivados: archivadosValue ? 1 : undefined,
       tipo: tipoValue || undefined,
-      tipo_destino: tipoDestinoValue || undefined,
+      tipo_destino: tabKey || undefined,
       estado: estadoValue || undefined,
     });
-  };
+  }, [search, archivados, tipoFilter, estadoFilter, tabKey, reload]);
+
+  useEffect(() => {
+    localStorage.setItem('liquidaciones_active_tab', activeTab);
+    fetchRows();
+  }, [activeTab, fetchRows]);
+
+  const rows = useMemo(() => {
+    console.log('[Liquidaciones] allRows:', allRows.map(r => ({ id: r.id, numero: r.numero, tipo: r.tipo, tipo_destino: r.tipo_destino })));
+    const filtered = allRows.filter((row) => {
+      const td = row.tipo_destino;
+      if (tabKey === 'cliente') return td === 'cliente' || td === 'ambos';
+      if (tabKey === 'chofer') return td === 'chofer' || td === 'ambos';
+      if (tabKey === 'proveedor') return td === 'proveedor' || td === 'ambos';
+      return true;
+    });
+    console.log('[Liquidaciones] filtered rows for tab', tabKey, ':', filtered.map(r => ({ id: r.id, numero: r.numero, tipo_destino: r.tipo_destino })));
+    return filtered;
+  }, [allRows, tabKey]);
 
   const toggleArchivados = (checked) => {
     setArchivados(checked);
@@ -105,14 +129,17 @@ const Liquidaciones = () => {
     fetchRows({ tipoValue: value });
   };
 
-  const handleTipoDestinoFilterChange = (value) => {
-    setTipoDestinoFilter(value);
-    fetchRows({ tipoDestinoValue: value });
-  };
-
   const handleEstadoFilterChange = (value) => {
     setEstadoFilter(value);
     fetchRows({ estadoValue: value });
+  };
+
+  const handleTabChange = (tabKey) => {
+    setActiveTab(tabKey);
+  };
+
+  const handleNewLiquidacion = () => {
+    window.location.href = `/liquidaciones/nueva?tipo_destino=${activeTab}`;
   };
 
   return (
@@ -148,13 +175,6 @@ const Liquidaciones = () => {
               style={{ width: '140px', marginLeft: '0.5rem' }}
             />
             <Select
-              value={tipoDestinoFilter}
-              options={TIPO_DESTINO_OPTIONS}
-              onChange={(event) => handleTipoDestinoFilterChange(event.target.value)}
-              className="filter-select"
-              style={{ width: '140px', marginLeft: '0.5rem' }}
-            />
-            <Select
               value={estadoFilter}
               options={ESTADO_OPTIONS}
               onChange={(event) => handleEstadoFilterChange(event.target.value)}
@@ -162,15 +182,65 @@ const Liquidaciones = () => {
               style={{ width: '140px', marginLeft: '0.5rem' }}
             />
           </div>
-          <div style={{ marginLeft: 'auto', display: 'flex', gap: '0.5rem' }}>
-            <Button variant="outline" onClick={() => window.location.href = '/liquidaciones/nueva'}>
+          <div style={{ marginLeft: 'auto', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <Button variant="outline" onClick={handleNewLiquidacion}>
               <FileText size={16} /> Nueva Liquidación
             </Button>
           </div>
         </div>
+
+        <div className="tab-bar" style={{
+          display: 'flex',
+          gap: 0,
+          padding: '0',
+          borderBottom: '2px solid var(--border-color)',
+          marginTop: '0.5rem',
+          position: 'relative',
+          zIndex: 1,
+        }}>
+          {TABS.map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              className={`tab-btn ${activeTab === tab.key ? 'active' : ''}`}
+              onClick={() => handleTabChange(tab.key)}
+              style={{
+                padding: '0.625rem 1.25rem',
+                background: activeTab === tab.key ? 'var(--bg-card)' : 'var(--bg-tertiary)',
+                color: activeTab === tab.key ? 'var(--text-main)' : 'var(--text-muted)',
+                borderRadius: '8px 8px 0 0',
+                cursor: 'pointer',
+                fontWeight: activeTab === tab.key ? 600 : 500,
+                fontSize: '0.875rem',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                transition: 'all 0.15s ease',
+                marginRight: '2px',
+                marginBottom: '-2px',
+                border: '1px solid var(--border-color)',
+                borderBottom: activeTab === tab.key ? '2px solid var(--bg-card)' : 'none',
+                boxShadow: activeTab === tab.key ? '0 -2px 8px rgba(0,0,0,0.05)' : 'none',
+                zIndex: activeTab === tab.key ? 2 : 1,
+              }}
+              onMouseEnter={(e) => {
+                if (activeTab !== tab.key) {
+                  e.currentTarget.style.background = 'var(--bg-secondary)';
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (activeTab !== tab.key) {
+                  e.currentTarget.style.background = 'var(--bg-tertiary)';
+                }
+              }}
+            >
+              <span>{tab.label}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="table-container">
+      <div className="table-container" style={{ borderTop: 'none' }}>
         <table className="datatable">
           <thead>
             <tr>
@@ -262,10 +332,17 @@ const Liquidaciones = () => {
                 </tr>
               );
             })}
-            {rows.length === 0 && (
+            {rows.length === 0 && !loading && (
               <tr>
                 <td colSpan={9} style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                  Sin liquidaciones.
+                  Sin liquidaciones para {TABS.find(t => t.key === activeTab)?.label}.
+                </td>
+              </tr>
+            )}
+            {loading && (
+              <tr>
+                <td colSpan={9} style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+                  Cargando…
                 </td>
               </tr>
             )}
