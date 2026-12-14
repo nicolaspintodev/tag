@@ -238,6 +238,11 @@ class Viaje extends Model
         return $this->hasOne(Documento::class);
     }
 
+    public function documentos(): HasMany
+    {
+        return $this->hasMany(DocumentoViaje::class)->orderBy('orden');
+    }
+
     public function liquidaciones(): BelongsToMany
     {
         return $this->belongsToMany(Liquidacion::class, 'liquidacion_viaje', 'viaje_id', 'liquidacion_id')
