@@ -7,6 +7,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Poblar documento_viaje para viajes existentes
         $viajes = DB::table('viajes')->whereNotNull('id')->get(['id', 'proveedor_id']);
 
         foreach ($viajes as $viaje) {
