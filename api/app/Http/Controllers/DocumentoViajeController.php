@@ -12,6 +12,7 @@ class DocumentoViajeController extends Controller
     {
         $viaje = Viaje::findOrFail($viajeId);
         $documentos = $viaje->documentos()->orderBy('orden')->get();
+
         return response()->json($documentos);
     }
 
