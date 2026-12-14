@@ -5,6 +5,9 @@ use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
         // Poblar documento_viaje para viajes existentes
@@ -21,11 +24,14 @@ return new class extends Migration
                 'numero' => $numero,
                 'orden' => 0,
                 'created_at' => $timestamp,
-                'updated_at' => $timestamp
+                'updated_at' => $timestamp,
             ]);
         }
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
         DB::table('documento_viaje')->where('nombre', 'Documento principal')->delete();
