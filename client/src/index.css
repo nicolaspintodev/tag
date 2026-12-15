@@ -2271,3 +2271,186 @@ button.outline.entity-pick-required:hover {
   justify-content: flex-end;
   gap: 0.5rem;
 }
+
+.documentos-viaje-section {
+  margin-top: 1rem;
+}
+
+.doc-error {
+  color: var(--color-danger-text);
+  font-size: 0.8rem;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem;
+  background: var(--color-danger-bg);
+  border-radius: 4px;
+}
+
+.doc-table-wrap {
+  overflow-x: auto;
+}
+
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.doc-table th {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-color);
+  font-weight: 600;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.doc-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.doc-row {
+  transition: background 0.15s ease;
+}
+
+.doc-row:hover {
+  background: var(--bg-tertiary);
+}
+
+.doc-row.dragging {
+  opacity: 0.5;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 10;
+}
+
+.sistema-row {
+  background: var(--bg-secondary);
+}
+
+.sistema-row:hover {
+  background: var(--bg-tertiary);
+}
+
+.drag-cell {
+  text-align: center;
+}
+
+.drag-handle {
+  background: none;
+  border: none;
+  padding: 0.25rem;
+  cursor: grab;
+  color: var(--text-muted);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drag-handle:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.drag-handle-disabled {
+  display: inline-block;
+  padding: 0.25rem;
+  color: var(--border-color);
+  cursor: default;
+}
+
+.nombre-cell {
+  font-weight: 500;
+}
+
+.numero-cell {
+  font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+}
+
+.acciones-cell {
+  text-align: right;
+}
+
+.sistema-tag {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.doc-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font-size: 0.65rem;
+  font-weight: 600;
+  margin-right: 0.5rem;
+  flex-shrink: 0;
+}
+
+.doc-badge.completo {
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.doc-badge.pendiente {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.add-row {
+  background: var(--bg-secondary);
+}
+
+.add-doc-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.empty-row {
+  background: var(--bg-secondary);
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--text-muted);
+  font-style: italic;
+  padding: 1.5rem 0.75rem;
+}
+
+.btn-icon {
+  background: none;
+  border: none;
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  border-radius: 4px;
+  margin-left: 0.25rem;
+}
+
+.btn-icon:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.btn-icon.danger:hover {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+@media (max-width: 768px) {
+  .doc-table th,
+  .doc-table td {
+    padding: 0.4rem 0.5rem;
+  }
+}

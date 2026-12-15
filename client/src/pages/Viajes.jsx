@@ -12,10 +12,10 @@ import { viajes, choferes as choferesResource, clientes as clientesResource, pro
 import {
   buildViajesGridColumns,
   buildViajesDetailFields,
-  buildViajeProcesosView,
   buildViajeProcessFilterParams,
 } from '../lib/columns/viajes';
 import { emptyProcessFilters, initialProcessFilterState, processFilterReducer } from '../lib/processFilters';
+import DocumentosViajeSection from '../components/viaje/DocumentosViajeSection';
 
 const baseCanPersist = (row) =>
   Boolean(row.id) ||
@@ -27,7 +27,7 @@ const baseCanPersist = (row) =>
    row.tractora_id &&
    String(row.precio_pactado ?? '').trim() !== '');
 
-const DETAIL_SECTIONS = ['Operativo', 'Comercial'];
+const DETAIL_SECTIONS = ['Operativo', 'Documentación', 'Comercial'];
 
 const PROCESS_FILTER_OPTIONS = [
   { key: 'liquidado_cliente', label: 'L. Cliente' },
@@ -280,6 +280,14 @@ const Viajes = () => {
       );
     };
 
+    if (sectionName === 'Documentación') {
+      return (
+        <div className="modal-detail-section">
+          <DocumentosViajeSection viaje={selected} />
+        </div>
+      );
+    }
+
     if (sectionName === 'Comercial') {
       const topFields = fields.filter(f => f.id === 'precio_pactado' || f.id === 'costo_proveedor');
       const obsField = fields.find(f => f.id === 'observaciones');
@@ -301,22 +309,6 @@ const Viajes = () => {
                 {renderInput(obsField)}
               </div>
             )}
-            <table className="procesos-table">
-              <thead>
-                <tr>
-                  <th>Proceso</th>
-                  <th>Documento</th>
-                </tr>
-              </thead>
-              <tbody>
-                {buildViajeProcesosView(selected).map(({ proceso, completo, documento }) => (
-                  <tr key={proceso}>
-                    <td className={completo ? 'proceso-complete' : 'proceso-pending'}>{proceso}</td>
-                    <td className="mono">{documento}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
           </div>
         </div>
       );
@@ -463,6 +455,21 @@ const Viajes = () => {
                 }}
               >
                 Operativo
+              </button>
+              <button
+                className={`modal-tab ${activeTab === 'documentacion' ? 'active' : ''}`}
+                onClick={() => setActiveTab('documentacion')}
+                style={{
+                  padding: '0.5rem 1rem',
+                  background: 'none',
+                  border: 'none',
+                  borderBottom: activeTab === 'documentacion' ? '2px solid var(--color-primary)' : '2px solid transparent',
+                  cursor: 'pointer',
+                  fontWeight: activeTab === 'documentacion' ? 600 : 400,
+                  color: activeTab === 'documentacion' ? 'var(--color-primary)' : 'var(--text-muted)'
+                }}
+              >
+                Documentación
               </button>
               <button
                 className={`modal-tab ${activeTab === 'comercial' ? 'active' : ''}`}

@@ -73,9 +73,16 @@ export const buildViajeProcessFilterParams = (filters = {}) => PROCESO_FILTER_KE
   return params;
 }, {});
 
+const nroDocViajeRender = (v, row) => {
+  const doc = row.documentos?.[0];
+  if (doc?.numero) return doc.numero;
+  if (row.codigo_viaje) return row.codigo_viaje;
+  return '-';
+};
+
 export const buildViajesGridColumns = () => {
   return [
-    { id: 'codigo_viaje', accessor: 'codigo_viaje', header: 'Código', type: 'text', width: '110px', className: 'mono' },
+    { id: 'nro_doc_viaje', accessor: 'nro_doc_viaje', header: 'Nro Doc Viaje', type: 'text', width: '130px', className: 'mono', render: nroDocViajeRender },
     { id: 'cliente_id', accessor: 'cliente_id', header: 'Cliente', type: 'text', width: '180px', render: clienteRender },
     { id: 'fecha_salida', accessor: 'fecha_salida', header: 'Fecha Salida', type: 'date', width: '120px', className: 'mono', render: dateRender },
     { id: 'chofer_id', accessor: 'chofer_id', header: 'Chofer', type: 'text', width: '180px', render: choferRender },
