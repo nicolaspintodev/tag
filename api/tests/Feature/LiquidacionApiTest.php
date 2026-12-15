@@ -401,6 +401,9 @@ class LiquidacionApiTest extends TestCase
             'estado' => 'terminado',
             'liquidado_chofer' => false,
             'costo_viaje' => 500000,
+            'precio_chofer' => 80000,
+            'precio_cobrar' => 500000,
+            'precio_facturar' => 500000,
         ]);
 
         $response = $this->postJson('/api/liquidaciones', [
