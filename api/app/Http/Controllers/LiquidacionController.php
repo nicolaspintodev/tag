@@ -564,9 +564,9 @@ class LiquidacionController extends Controller
         $tipo = $tipo instanceof \BackedEnum ? $tipo->value : $tipo;
 
         return match ($tipo) {
-            'cliente' => $viaje->precio_pactado,
+            'cliente' => $viaje->precio_facturar ?? $viaje->precio_pactado,
             'proveedor' => $viaje->costo_proveedor_ajustado ?? $viaje->costo_viaje ?? 0,
-            'chofer' => $viaje->costo_viaje ?? 0,
+            'chofer' => $viaje->precio_chofer ?? 0,
             default => 0,
         };
     }

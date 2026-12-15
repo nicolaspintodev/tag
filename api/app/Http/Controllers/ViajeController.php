@@ -131,6 +131,8 @@ class ViajeController extends Controller
             'destino' => 'required|string',
             'precio_pactado' => 'required|numeric|min:0',
             'costo_proveedor' => 'nullable|numeric|min:0',
+            'precio_facturar' => 'required|numeric|min:0',
+            'precio_cobrar' => 'required|numeric|min:0|lte:precio_facturar',
             'unidades' => 'nullable|array',
             'unidades.*' => 'exists:unidades,id',
             'chofer_id' => 'required|exists:choferes,id',
@@ -242,6 +244,9 @@ class ViajeController extends Controller
             'hora_llegada' => $validated['hora_llegada'] ?? null,
             'precio_pactado' => $validated['precio_pactado'],
             'costo_proveedor' => $validated['costo_proveedor'] ?? 0,
+            'precio_facturar' => $validated['precio_facturar'],
+            'precio_cobrar' => $validated['precio_cobrar'],
+            'precio_chofer' => round($validated['precio_cobrar'] * 0.16, 2),
             'km_recorrido' => $validated['km_recorrido'] ?? 0,
             'tipo_tarifa' => $validated['tipo_tarifa'] ?? null,
             'tarifa_valor' => $validated['tarifa_valor'] ?? null,
@@ -280,6 +285,8 @@ class ViajeController extends Controller
             'destino' => 'nullable|string',
             'precio_pactado' => 'nullable|numeric|min:0',
             'costo_proveedor' => 'nullable|numeric|min:0',
+            'precio_facturar' => 'nullable|numeric|min:0',
+            'precio_cobrar' => 'nullable|numeric|min:0|lte:precio_facturar',
             'unidades' => 'nullable|array',
             'unidades.*' => 'exists:unidades,id',
             'chofer_id' => 'nullable|exists:choferes,id',
@@ -389,12 +396,19 @@ class ViajeController extends Controller
             'hora_llegada' => $validated['hora_llegada'] ?? $viaje->hora_llegada,
             'precio_pactado' => $validated['precio_pactado'] ?? $viaje->precio_pactado,
             'costo_proveedor' => $validated['costo_proveedor'] ?? $viaje->costo_proveedor,
+            'precio_facturar' => $validated['precio_facturar'] ?? $viaje->precio_facturar,
+            'precio_cobrar' => $validated['precio_cobrar'] ?? $viaje->precio_cobrar,
             'km_recorrido' => $validated['km_recorrido'] ?? $viaje->km_recorrido,
             'tipo_tarifa' => $validated['tipo_tarifa'] ?? $viaje->tipo_tarifa,
             'tarifa_valor' => $validated['tarifa_valor'] ?? $viaje->tarifa_valor,
             'tarifa_base' => $validated['tarifa_base'] ?? $viaje->tarifa_base,
             'observaciones' => $validated['observaciones'] ?? $viaje->observaciones,
         ];
+
+        // Auto-calcular precio_chofer si se actualiza precio_cobrar
+        if (array_key_exists('precio_cobrar', $validated)) {
+            $updateData['precio_chofer'] = round($validated['precio_cobrar'] * 0.16, 2);
+        }
 
         // Solo permitir facturado/liquidado si estado = terminado
         if ($validated['estado'] === 'terminado' || $viaje->estado === 'terminado') {

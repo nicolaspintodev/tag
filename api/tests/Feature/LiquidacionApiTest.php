@@ -401,6 +401,9 @@ class LiquidacionApiTest extends TestCase
             'estado' => 'terminado',
             'liquidado_chofer' => false,
             'costo_viaje' => 500000,
+            'precio_chofer' => 80000,
+            'precio_cobrar' => 500000,
+            'precio_facturar' => 500000,
         ]);
 
         $response = $this->postJson('/api/liquidaciones', [
@@ -414,7 +417,7 @@ class LiquidacionApiTest extends TestCase
 
         $liquidacion = Liquidacion::latest()->first();
         $this->assertCount(1, $liquidacion->viajes);
-        $this->assertEquals(500000, $liquidacion->viajes->first()->pivot->monto);
+        $this->assertEquals(80000, $liquidacion->viajes->first()->pivot->monto);
     }
 
     public function test_chofer_liquidacion_numero_prefijo_liq_ch(): void

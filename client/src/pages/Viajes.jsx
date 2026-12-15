@@ -239,6 +239,7 @@ const Viajes = () => {
         const displayValue = rawValue !== '' && rawValue !== null
           ? formatCurrency(Number(rawValue), { showSymbol: true })
           : '';
+        const isPrecioCobrar = field.id === 'precio_cobrar';
         return (
           <Input
             type="text"
@@ -246,6 +247,10 @@ const Viajes = () => {
             onChange={(event) => {
               const cleaned = event.target.value.replace(/[^\d,-]/g, '').replace(',', '.');
               updateCell(selected.id, field.id, cleaned || '');
+              if (isPrecioCobrar && cleaned !== '') {
+                const choferValue = Math.round((Number(cleaned) * 0.16) * 100) / 100;
+                updateCell(selected.id, 'precio_chofer', String(choferValue));
+              }
             }}
             onBlur={(event) => {
               const cleaned = event.target.value.replace(/[^\d,-]/g, '').replace(',', '.');
@@ -253,6 +258,7 @@ const Viajes = () => {
             }}
             className="modal-detail-value mono"
             placeholder="0,00"
+            disabled={disabled}
           />
         );
       }
@@ -306,14 +312,14 @@ const Viajes = () => {
     }
 
     if (sectionName === 'Comercial') {
-      const topFields = fields.filter(f => f.id === 'precio_pactado' || f.id === 'costo_proveedor');
+      const priceFields = fields.filter(f => f.id === 'precio_facturar' || f.id === 'precio_cobrar' || f.id === 'precio_chofer');
       const obsField = fields.find(f => f.id === 'observaciones');
 
       return (
         <div className="modal-detail-section">
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-              {topFields.map((field) => (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
+              {priceFields.map((field) => (
                 <div key={field.id} className="modal-detail-row">
                   <label className="modal-detail-label">{field.label}</label>
                   {renderInput(field)}
