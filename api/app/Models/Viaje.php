@@ -45,6 +45,10 @@ class Viaje extends Model
             if ($viaje->wasChanged('costo_proveedor')) {
                 $viaje->recalcularCostoViaje();
             }
+            if ($viaje->wasChanged('precio_cobrar')) {
+                $viaje->precio_chofer = round($viaje->precio_cobrar * 0.16, 2);
+                $viaje->saveQuietly();
+            }
         });
     }
 
@@ -81,6 +85,9 @@ class Viaje extends Model
         'hora_llegada',
         'precio_pactado',
         'costo_proveedor',
+        'precio_facturar',
+        'precio_cobrar',
+        'precio_chofer',
         'costo_viaje',
         'km_recorrido',
         'tipo_tarifa',
@@ -105,6 +112,9 @@ class Viaje extends Model
             'fecha_llegada' => 'date',
             'precio_pactado' => 'decimal:2',
             'costo_proveedor' => 'decimal:2',
+            'precio_facturar' => 'decimal:2',
+            'precio_cobrar' => 'decimal:2',
+            'precio_chofer' => 'decimal:2',
             'costo_viaje' => 'decimal:2',
             'km_recorrido' => 'integer',
             'tarifa_valor' => 'decimal:2',
@@ -123,6 +133,11 @@ class Viaje extends Model
         $costoProveedorBase = $this->costo_proveedor ?? 0;
 
         return (float) $costoProveedorBase - (float) $anticipos + (float) $terceroReintegro;
+    }
+
+    public function getPrecioChoferAttribute(): float
+    {
+        return (float) round(($this->precio_cobrar ?? 0) * 0.16, 2);
     }
 
     public function getFacturadoAttribute(): bool
@@ -307,6 +322,12 @@ class Viaje extends Model
             || ($this->attributes['liquidado'] ?? false);
         if (($this->facturado || $anyLiquidado) && $this->estado !== EstadoViaje::TERMINADO) {
             $errors['estado'] = 'Solo los viajes Terminados pueden ser facturados/liquidados.';
+        }
+
+        // Regla: precio_cobrar <= precio_facturar
+        if ($this->precio_facturar !== null && $this->precio_cobrar !== null &&
+            $this->precio_cobrar > $this->precio_facturar) {
+            $errors['precio_cobrar'] = 'El precio a cobrar no puede ser mayor al precio a facturar.';
         }
 
         if (! empty($errors)) {

@@ -56,12 +56,12 @@ describe('buildPreviewView', () => {
     fecha_emision: '2026-11-21',
     viaje_ids: [1],
     viajesData: [
-      { id: 1, codigo_viaje: 'V-1', costo_viaje: '80000.00', precio_pactado: '170000.00' },
+      { id: 1, codigo_viaje: 'V-1', precio_chofer: '12800.00', precio_cobrar: '80000.00', precio_facturar: '170000.00' },
     ],
     montos: {},
   };
 
-  it('usa costo_viaje, etiqueta Costo e IVA 21% para chofer', () => {
+  it('usa precio_chofer, etiqueta Costo e IVA 21% para chofer', () => {
     const view = buildPreviewView(data);
 
     expect(view.amountLabel).toBe('Costo');
@@ -70,15 +70,15 @@ describe('buildPreviewView', () => {
     expect(view.rows).toEqual([
       {
         viaje: data.viajesData[0],
-        monto: 80000,
-        iva_monto: 16800,
-        monto_final: 96800,
+        monto: 12800,
+        iva_monto: 2688,
+        monto_final: 15488,
       },
     ]);
     expect(view.totals).toEqual({
-      subtotal: 80000,
-      ivaTotal: 16800,
-      total: 96800,
+      subtotal: 12800,
+      ivaTotal: 2688,
+      total: 15488,
     });
     expect(view.meta).toEqual(buildPreviewMeta(data));
     expect(view.hasWarnings).toBe(false);
@@ -87,35 +87,35 @@ describe('buildPreviewView', () => {
   it('respeta montos guardados en la vista previa', () => {
     const view = buildPreviewView({
       ...data,
-      montos: { 1: { monto: 90000, iva_monto: 18900, monto_final: 108900 } },
+      montos: { 1: { monto: 20000, iva_monto: 4200, monto_final: 24200 } },
     });
 
     expect(view.rows[0]).toMatchObject({
-      monto: 90000,
-      iva_monto: 18900,
-      monto_final: 108900,
+      monto: 20000,
+      iva_monto: 4200,
+      monto_final: 24200,
     });
-    expect(view.totals.total).toBe(108900);
+    expect(view.totals.total).toBe(24200);
   });
 
-  it('marca warning por costo negativo, no por precio', () => {
+  it('marca warning por precio_chofer negativo, no por precio_facturar', () => {
     const view = buildPreviewView({
       ...data,
       viajesData: [
-        { id: 1, codigo_viaje: 'V-1', costo_viaje: -1, precio_pactado: 170000 },
+        { id: 1, codigo_viaje: 'V-1', precio_chofer: -1, precio_cobrar: 80000, precio_facturar: 170000 },
       ],
     });
 
     expect(view.hasWarnings).toBe(true);
   });
 
-  it('mantiene precio_pactado y etiqueta Precio para cliente', () => {
+  it('mantiene precio_facturar y etiqueta Precio para cliente', () => {
     const view = buildPreviewView({
       ...data,
       tipo: 'cliente',
       cliente: data.chofer,
       viajesData: [
-        { id: 1, codigo_viaje: 'V-1', costo_viaje: 80000, precio_pactado: '170000.00' },
+        { id: 1, codigo_viaje: 'V-1', precio_facturar: '170000.00', precio_cobrar: '80000.00', precio_chofer: '12800.00' },
       ],
     });
 

@@ -80,6 +80,11 @@ const nroDocViajeRender = (v, row) => {
   return '-';
 };
 
+const precioRender = (v) => {
+  if (!v && v !== 0) return '-';
+  return new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
+};
+
 export const buildViajesGridColumns = () => {
   return [
     { id: 'nro_doc_viaje', accessor: 'nro_doc_viaje', header: 'Nro Doc Viaje', type: 'text', width: '130px', className: 'mono', render: nroDocViajeRender },
@@ -87,6 +92,8 @@ export const buildViajesGridColumns = () => {
     { id: 'fecha_salida', accessor: 'fecha_salida', header: 'Fecha Salida', type: 'date', width: '120px', className: 'mono', render: dateRender },
     { id: 'chofer_id', accessor: 'chofer_id', header: 'Chofer', type: 'text', width: '180px', render: choferRender },
     { id: 'tractora_id', accessor: 'tractora_id', header: 'Vehículo', type: 'text', width: '200px', render: tractoraRender },
+    { id: 'precio_facturar', accessor: 'precio_facturar', header: 'Facturar', type: 'text', width: '130px', className: 'mono', render: precioRender },
+    { id: 'precio_cobrar', accessor: 'precio_cobrar', header: 'Cobrar', type: 'text', width: '130px', className: 'mono', render: precioRender },
     { id: 'origen', accessor: 'origen', header: 'Origen', type: 'text', editable: true, width: '150px', className: 'truncate' },
     { id: 'destino', accessor: 'destino', header: 'Destino', type: 'text', editable: true, width: '150px', className: 'truncate' },
     { id: 'estado', accessor: 'estado', header: 'Estado', type: 'text', width: '140px', render: estadoRender },
@@ -109,8 +116,9 @@ export const buildViajesDetailFields = (choferOptions = [], clienteOptions = [],
     { id: 'estado', label: 'Estado', type: 'select', options: ESTADO_OPTIONS, section: 'Operativo', colSpan: 1 },
 
     // Comercial
-    { id: 'precio_pactado', label: 'Precio del viaje', type: 'currency', required: true, section: 'Comercial' },
-    { id: 'costo_proveedor', label: 'Costo', type: 'currency', section: 'Comercial' },
+    { id: 'precio_facturar', label: 'Precio Facturar', type: 'currency', required: true, section: 'Comercial' },
+    { id: 'precio_cobrar', label: 'Precio Cobrar', type: 'currency', required: true, section: 'Comercial' },
+    { id: 'precio_chofer', label: 'Precio Chofer (16%)', type: 'currency', section: 'Comercial', disabled: true },
     { id: 'observaciones', label: 'Observaciones', type: 'textarea', section: 'Comercial' },
   ];
 };
