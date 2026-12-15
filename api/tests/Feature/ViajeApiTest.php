@@ -208,6 +208,8 @@ class ViajeApiTest extends TestCase
             'destino' => 'Rosario',
             'fecha_salida' => '2026-07-20',
             'precio_pactado' => 500000,
+            'precio_facturar' => 500000,
+            'precio_cobrar' => 400000,
         ]);
 
         $response->assertCreated()
@@ -310,6 +312,8 @@ class ViajeApiTest extends TestCase
             'destino' => 'Rosario',
             'fecha_salida' => '2026-07-20',
             'precio_pactado' => 500000,
+            'precio_facturar' => 500000,
+            'precio_cobrar' => 400000,
             'unidades' => [$this->unidad->id, $unidad2->id],
         ]);
 
