@@ -59,7 +59,7 @@ describe('toDetailDraft', () => {
     });
   });
 
-  it('usa chofer como entidad y costo_viaje como monto por defecto', () => {
+  it('usa chofer como entidad y precio_chofer como monto por defecto', () => {
     const liquidacionChofer = {
       id: 10,
       numero: 'LIQ-CH-0001',
@@ -76,8 +76,9 @@ describe('toDetailDraft', () => {
           origen: 'CABA',
           destino: 'Rosario',
           estado: 'terminado',
-          costo_viaje: 80000,
-          precio_pactado: 170000,
+          precio_chofer: 12800,
+          precio_cobrar: 80000,
+          precio_facturar: 170000,
         },
       ],
     };
@@ -85,7 +86,7 @@ describe('toDetailDraft', () => {
     expect(toDetailDraft(liquidacionChofer)).toMatchObject({
       tipo: 'chofer',
       entidad: { nombre: 'Chofer', apellido: 'Test', cuil: '20-33333333-4' },
-      viajes: [{ viaje_id: 12, monto: 80000, iva_monto: 16800 }],
+      viajes: [{ viaje_id: 12, monto: 12800, iva_monto: 2688 }],
     });
   });
 
@@ -219,12 +220,13 @@ describe('createDetailViaje', () => {
       origen: 'CABA',
       destino: 'Rosario',
       estado: 'terminado',
-      costo_viaje: 80000,
-      precio_pactado: 170000,
+      precio_chofer: 12800,
+      precio_cobrar: 80000,
+      precio_facturar: 170000,
     }, 'chofer')).toMatchObject({
       viaje_id: 12,
-      monto: 80000,
-      iva_monto: 16800,
+      monto: 12800,
+      iva_monto: 2688,
     });
   });
 });
