@@ -93,6 +93,7 @@ export default function LiquidacionDetailModal({ liquidacionId, open, onClose, o
   }, [open, liquidacionId]);
 
   const isBorrador = draft?.estado === 'borrador';
+  const isEditable = draft?.estado === 'borrador' || draft?.estado === 'pendiente';
   const dirty = useMemo(
     () => Boolean(draft && normalizeDraft(draft) !== normalizeDraft(toDetailDraft(detail ?? {}))),
     [draft, detail],
@@ -103,7 +104,7 @@ export default function LiquidacionDetailModal({ liquidacionId, open, onClose, o
   const tipoDestino = draft?.tipo_destino ?? detail?.tipo_destino ?? tipo;
 
   const close = () => {
-    if (dirty && isBorrador) {
+    if (dirty && isEditable) {
       setConfirmDiscard(true);
       return;
     }
@@ -176,7 +177,7 @@ export default function LiquidacionDetailModal({ liquidacionId, open, onClose, o
     <div className="detail-modal-footer">
       {saving && <span className="detail-modal-saving">Guardando…</span>}
       <Button variant="outline" onClick={close} disabled={saving}>Cerrar</Button>
-      {isBorrador && (
+      {isEditable && (
         <>
           <Button
             variant="outline"
@@ -185,12 +186,14 @@ export default function LiquidacionDetailModal({ liquidacionId, open, onClose, o
           >
             Guardar cambios
           </Button>
-          <Button
-            disabled={saving || hasInvalidAmount}
-            onClick={() => setConfirmPending(true)}
-          >
-            Guardar y pasar a pendiente
-          </Button>
+          {isBorrador && (
+            <Button
+              disabled={saving || hasInvalidAmount}
+              onClick={() => setConfirmPending(true)}
+            >
+              Guardar y pasar a pendiente
+            </Button>
+          )}
         </>
       )}
     </div>
@@ -241,7 +244,7 @@ export default function LiquidacionDetailModal({ liquidacionId, open, onClose, o
                     className="detail-modal-input"
                     type="date"
                     value={draft.fecha_emision}
-                    disabled={!isBorrador || saving}
+                    disabled={!isEditable || saving}
                     onChange={(event) => updateDraft({ fecha_emision: event.target.value })}
                   />
                 </div>
@@ -249,7 +252,7 @@ export default function LiquidacionDetailModal({ liquidacionId, open, onClose, o
                   <label htmlFor="detail-notas">Notas</label>
                   <NotasField
                     value={draft.notas}
-                    disabled={!isBorrador || saving}
+                    disabled={!isEditable || saving}
                     onChange={(event) => updateDraft({ notas: event.target.value })}
                   />
                 </div>
@@ -259,7 +262,7 @@ export default function LiquidacionDetailModal({ liquidacionId, open, onClose, o
             <div className="detail-modal-section">
               <div className="detail-modal-actions">
                 <h3 style={{ margin: 0 }}>Viajes incluidos</h3>
-                {isBorrador && (
+                {isEditable && (
                   <Button variant="outline" size="sm" onClick={() => setPickerOpen(true)}>
                     <Plus size={14} /> Agregar viajes
                   </Button>
@@ -298,7 +301,7 @@ export default function LiquidacionDetailModal({ liquidacionId, open, onClose, o
                             min="0"
                             step="0.01"
                             value={viaje.monto}
-                            disabled={!isBorrador || saving}
+                            disabled={!isEditable || saving}
                             onChange={(event) => {
                               const monto = event.target.value;
                               updateViaje(viaje.viaje_id, { monto, iva_monto: ivaFromMonto(monto) });
@@ -308,7 +311,7 @@ export default function LiquidacionDetailModal({ liquidacionId, open, onClose, o
                         <td className="mono">{money(toNumber(viaje.iva_monto))}</td>
                         <td className="mono">{money(toNumber(viaje.monto) + toNumber(viaje.iva_monto))}</td>
                         <td>
-                          {isBorrador && (
+                          {isEditable && (
                             <Button
                               variant="ghost"
                               size="sm"
