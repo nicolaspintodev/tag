@@ -122,6 +122,30 @@ describe('buildViajesGridColumns estado', () => {
   });
 });
 
+describe('buildViajesGridColumns nro_doc_viaje', () => {
+  it('muestra el primer documento cuando existe', () => {
+    const column = buildViajesGridColumns().find(item => item.id === 'nro_doc_viaje');
+
+    expect(column.render(null, {
+      documentos: [{ numero: 'DOC-001' }, { numero: 'DOC-002' }],
+    })).toBe('DOC-001');
+  });
+
+  it('usa codigo_viaje como fallback cuando no hay documentos', () => {
+    const column = buildViajesGridColumns().find(item => item.id === 'nro_doc_viaje');
+
+    expect(column.render(null, {
+      codigo_viaje: 'T-00042',
+    })).toBe('T-00042');
+  });
+
+  it('muestra guion cuando no hay documentos ni codigo_viaje', () => {
+    const column = buildViajesGridColumns().find(item => item.id === 'nro_doc_viaje');
+
+    expect(column.render(null, {})).toBe('-');
+  });
+});
+
 describe('buildViajeProcessFilterParams', () => {
   it('devuelve objeto vacío cuando no hay filtros', () => {
     expect(buildViajeProcessFilterParams({})).toEqual({});
