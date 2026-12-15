@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -18,7 +19,7 @@ return new class extends Migration
         });
 
         // Backfill: precio_facturar = precio_pactado, precio_cobrar = costo_proveedor, precio_chofer = 16% costo_proveedor
-        \Illuminate\Support\Facades\DB::statement('
+        DB::statement('
             UPDATE `viajes` SET
                 `precio_facturar` = `precio_pactado`,
                 `precio_cobrar` = `costo_proveedor`,
