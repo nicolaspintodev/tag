@@ -269,9 +269,30 @@ class LiquidacionDetalleTest extends TestCase
         ]);
     }
 
-    public function test_rechaza_guardar_liquidacion_pendiente(): void
+    public function test_permite_guardar_liquidacion_pendiente(): void
     {
+        $viaje = $this->crearViaje(['estado' => 'terminado']);
         $liquidacion = $this->crearLiquidacion(['estado' => 'pendiente']);
+
+        $response = $this->putJson("/api/liquidaciones/{$liquidacion->id}/detalle", [
+            'fecha_emision' => '2026-11-20',
+            'viajes' => [
+                ['viaje_id' => $viaje->id, 'monto' => 1000, 'iva_monto' => 210],
+            ],
+        ]);
+
+        $response->assertOk()->assertJsonCount(1, 'viajes');
+        $this->assertDatabaseHas('liquidacion_viaje', [
+            'liquidacion_id' => $liquidacion->id,
+            'viaje_id' => $viaje->id,
+            'monto' => 1000,
+            'iva_monto' => 210,
+        ]);
+    }
+
+    public function test_rechaza_guardar_liquidacion_facturada(): void
+    {
+        $liquidacion = $this->crearLiquidacion(['estado' => 'facturada']);
 
         $response = $this->putJson("/api/liquidaciones/{$liquidacion->id}/detalle", [
             'fecha_emision' => '2026-11-20',
@@ -279,7 +300,7 @@ class LiquidacionDetalleTest extends TestCase
         ]);
 
         $response->assertStatus(422)
-            ->assertJsonFragment(['message' => 'Solo se puede editar una liquidación en estado borrador']);
+            ->assertJsonFragment(['message' => 'No se puede editar una liquidación facturada']);
     }
 
     public function test_rechaza_estado_facturada(): void
@@ -374,27 +395,24 @@ class LiquidacionDetalleTest extends TestCase
             ->assertJsonFragment(['message' => 'El único cambio de estado permitido es a pendiente']);
     }
 
-    public function test_rechaza_guardar_liquidacion_facturada(): void
+    public function test_viajes_disponibles_permitido_en_pendiente(): void
     {
-        $liquidacion = $this->crearLiquidacion(['estado' => 'facturada']);
-
-        $response = $this->putJson("/api/liquidaciones/{$liquidacion->id}/detalle", [
-            'fecha_emision' => '2026-11-20',
-            'viajes' => [],
-        ]);
-
-        $response->assertStatus(422)
-            ->assertJsonFragment(['message' => 'Solo se puede editar una liquidación en estado borrador']);
-    }
-
-    public function test_viajes_disponibles_rechaza_liquidacion_pendiente(): void
-    {
+        $viaje = $this->crearViaje(['estado' => 'terminado']);
         $liquidacion = $this->crearLiquidacion(['estado' => 'pendiente']);
 
         $response = $this->getJson("/api/liquidaciones/{$liquidacion->id}/viajes-disponibles");
 
+        $response->assertOk();
+    }
+
+    public function test_viajes_disponibles_rechaza_liquidacion_facturada(): void
+    {
+        $liquidacion = $this->crearLiquidacion(['estado' => 'facturada']);
+
+        $response = $this->getJson("/api/liquidaciones/{$liquidacion->id}/viajes-disponibles");
+
         $response->assertStatus(422)
-            ->assertJsonFragment(['message' => 'Solo se pueden consultar viajes disponibles en estado borrador']);
+            ->assertJsonFragment(['message' => 'No se pueden consultar viajes disponibles en una liquidación facturada']);
     }
 
     public function test_viajes_disponibles_excluye_liquidados_y_ignora_archivadas(): void
