@@ -17,10 +17,10 @@ return new class extends Migration
 
         DB::statement(
             'UPDATE `viajes` SET '
-            . '`precio_facturar` = `precio_pactado`, '
-            . '`precio_cobrar` = `costo_proveedor`, '
-            . '`precio_chofer` = ROUND(`costo_proveedor` * 0.16, 2) '
-            . 'WHERE `precio_facturar` IS NULL'
+            .'`precio_facturar` = `precio_pactado`, '
+            .'`precio_cobrar` = `costo_proveedor`, '
+            .'`precio_chofer` = ROUND(`costo_proveedor` * 0.16, 2) '
+            .'WHERE `precio_facturar` IS NULL'
         );
     }
 
