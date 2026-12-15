@@ -13,7 +13,7 @@ return new class extends Migration
             $table->decimal('precio_facturar', 15, 2)->nullable()->after('costo_proveedor');
             $table->decimal('precio_cobrar', 15, 2)->nullable()->after('precio_facturar');
             $table->decimal('precio_chofer', 15, 2)->nullable()->after('precio_cobrar');
-        );
+        });
 
         DB::statement(
             'UPDATE `viajes` SET '
