@@ -52,6 +52,11 @@ export const viajes = makeResource('/viajes', {
     const qs = new URLSearchParams(entries).toString();
     return apiFetch(`/viajes/disponibles-por-entidad?${qs}`).then(parse);
   },
+  documentos: (viajeId) => apiFetch(`/viajes/${viajeId}/documentos`).then(parse),
+  createDocumento: (viajeId, data) => apiFetch(`/viajes/${viajeId}/documentos`, { method: 'POST', body: JSON.stringify(data) }).then(parse),
+  updateDocumento: (docId, data) => apiFetch(`/documentos-viaje/${docId}`, { method: 'PATCH', body: JSON.stringify(data) }).then(parse),
+  deleteDocumento: (docId) => apiFetch(`/documentos-viaje/${docId}`, { method: 'DELETE' }).then(parse),
+  reorderDocumentos: (viajeId, documentos) => apiFetch(`/viajes/${viajeId}/documentos/reorder`, { method: 'POST', body: JSON.stringify({ documentos }) }).then(parse),
 });
 export const liquidaciones = makeResource('/liquidaciones', {
   viajesDisponibles: (id) => apiFetch(`/liquidaciones/${id}/viajes-disponibles`).then(parse),

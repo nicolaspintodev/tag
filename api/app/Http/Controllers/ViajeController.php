@@ -25,6 +25,7 @@ class ViajeController extends Controller
             'gastos',
             'anticipos',
             'documento',
+            'documentos',
             'liquidaciones.factura',
         ]);
 
@@ -263,7 +264,7 @@ class ViajeController extends Controller
             ]);
         }
 
-        $viaje->load(['cliente', 'proveedor', 'unidades', 'chofer', 'carga', 'gastos', 'anticipos', 'documento', 'liquidaciones']);
+        $viaje->load(['cliente', 'proveedor', 'unidades', 'chofer', 'carga', 'gastos', 'anticipos', 'documento', 'documentos', 'liquidaciones']);
 
         return response()->json($viaje, 201);
     }
@@ -429,7 +430,7 @@ class ViajeController extends Controller
         }
 
         $viaje->refresh();
-        $viaje->load(['cliente', 'proveedor', 'unidades', 'chofer', 'carga', 'gastos', 'anticipos', 'documento', 'liquidaciones']);
+        $viaje->load(['cliente', 'proveedor', 'unidades', 'chofer', 'carga', 'gastos', 'anticipos', 'documento', 'documentos', 'liquidaciones']);
 
         return response()->json($viaje, 200);
     }
@@ -445,6 +446,7 @@ class ViajeController extends Controller
             'gastos',
             'anticipos',
             'documento',
+            'documentos',
             'liquidaciones.factura',
         ])->findOrFail($id);
 
@@ -538,7 +540,7 @@ class ViajeController extends Controller
         };
         $query->orderBy($precioColumn, $orden === 'asc' ? 'asc' : 'desc');
 
-        $viajes = $query->with(['cliente', 'proveedor', 'unidades', 'chofer', 'documento', 'gastos', 'anticipos'])
+        $viajes = $query->with(['cliente', 'proveedor', 'unidades', 'chofer', 'documento', 'documentos', 'gastos', 'anticipos'])
             ->get();
 
         return response()->json($viajes);
