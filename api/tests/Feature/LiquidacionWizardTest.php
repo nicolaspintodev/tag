@@ -307,7 +307,7 @@ class LiquidacionWizardTest extends TestCase
     }
 
     /** @test */
-    public function test_store_pendiente_no_reactiva_viaje_cancelado(): void
+    public function test_store_pendiente_no_reactiva_viaje_cancelado_pero_marca_flag(): void
     {
         $cliente = Cliente::create([
             'razon_social' => 'Cliente Cancelado',
@@ -334,8 +334,8 @@ class LiquidacionWizardTest extends TestCase
         $this->assertDatabaseHas('viajes', [
             'id' => $viaje->id,
             'estado' => 'cancelado',
-            'liquidado_cliente' => false,
-            'liquidado' => false,
+            'liquidado_cliente' => true,
+            'liquidado' => true,
         ]);
     }
 
