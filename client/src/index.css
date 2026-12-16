@@ -487,6 +487,22 @@ button.btn-ghost:hover {
   word-break: break-word;
 }
 
+.quick-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.quick-search-wrap > .input-field {
+  min-width: 0;
+}
+
+.quick-search-input.input-field {
+  width: 120px;
+  min-width: 120px;
+  flex: 0 0 120px;
+}
+
 .modal-detail-footer {
   display: flex;
   justify-content: flex-end;
