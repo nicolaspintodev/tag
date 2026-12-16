@@ -257,7 +257,15 @@ export default function LiquidacionWizard() {
   const columns = useMemo(() => buildSelectionGridColumns(data.tipo), [data.tipo]);
   const rows = useMemo(() => {
     const montos = data.montos || {};
-    return (data.viajesData || []).map(v => ({ ...v, ...(montos[v.id] || {}) }));
+    return (data.viajesData || []).map((v) => {
+      const m = montos[v.id] || {};
+      return {
+        ...v,
+        ...m,
+        monto_cobrar: m.monto ?? v.precio_cobrar ?? v.costo_proveedor ?? 0,
+        monto_chofer: m.monto_chofer ?? Math.round(((m.monto ?? v.precio_cobrar ?? 0) * 0.16) * 100) / 100,
+      };
+    });
   }, [data.viajesData, data.montos]);
 
   const subtotal = computeSelectionSubtotal(

@@ -33,9 +33,9 @@ describe('entidadNombre y entidadDocumento', () => {
 });
 
 describe('montoLabelVista', () => {
-  it('usa Costo para chofer en todas las vistas', () => {
-    expect(montoLabelVista('chofer', 'preview')).toBe('Costo');
-    expect(montoLabelVista('chofer', 'detalle')).toBe('Costo');
+  it('usa Cobrar para chofer en todas las vistas', () => {
+    expect(montoLabelVista('chofer', 'preview')).toBe('Cobrar');
+    expect(montoLabelVista('chofer', 'detalle')).toBe('Cobrar');
   });
 
   it('mantiene Precio para proveedor en las vistas originales', () => {
@@ -57,13 +57,13 @@ describe('buildPrintView', () => {
     viajes: [{ pivot: { monto: 80000, iva_monto: 16800, monto_final: 96800 } }],
   };
 
-  it('usa chofer, etiqueta Chofer/Costo y monto_final del pivot', () => {
+  it('usa chofer, etiqueta Chofer/Cobrar y monto_final del pivot', () => {
     expect(buildPrintView(liquidacion)).toEqual({
       destinatario: chofer,
       destinatarioNombre: 'Juan Perez',
       destinatarioDocumento: '20-12345678-9',
       labelDestinatario: 'Chofer',
-      labelMonto: 'Costo',
+      labelMonto: 'Cobrar',
       total: 96800,
     });
   });

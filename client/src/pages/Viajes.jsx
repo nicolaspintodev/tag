@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Search, X, Calendar, ChevronDown, ChevronUp, ChevronLeft, ChevronRight } from 'lucide-react';
-import { formatCurrency } from '../lib/currency';
 import ViajeGrid from '../components/grid/ViajeGrid';
 import Modal from '../components/ui/Modal';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
@@ -231,30 +230,23 @@ const Viajes = () => {
         );
       }
       if (field.type === 'currency') {
-        const rawValue = selected[field.id] ?? '';
-        const displayValue = rawValue !== '' && rawValue !== null
-          ? formatCurrency(Number(rawValue), { showSymbol: true })
-          : '';
         const isPrecioCobrar = field.id === 'precio_cobrar';
         return (
-          <Input
-            type="text"
-            value={displayValue}
-            onChange={(event) => {
-              const cleaned = event.target.value.replace(/[^\d,-]/g, '').replace(',', '.');
-              updateCell(selected.id, field.id, cleaned || '');
-              if (isPrecioCobrar && cleaned !== '') {
-                const choferValue = Math.round((Number(cleaned) * 0.16) * 100) / 100;
-                updateCell(selected.id, 'precio_chofer', String(choferValue));
-              }
-            }}
-            onBlur={(event) => {
-              const cleaned = event.target.value.replace(/[^\d,-]/g, '').replace(',', '.');
-              updateCell(selected.id, field.id, cleaned || '');
-            }}
+          <CurrencyInput
+            value={selected[field.id] ?? ''}
             className="modal-detail-value mono"
             placeholder="0,00"
             disabled={disabled}
+            onValueChange={(cleaned) => {
+              updateCell(selected.id, field.id, cleaned);
+              if (isPrecioCobrar) {
+                const num = Number(cleaned);
+                const choferValue = cleaned !== '' && !Number.isNaN(num)
+                  ? String(Math.round(num * 0.16 * 100) / 100)
+                  : '';
+                updateCell(selected.id, 'precio_chofer', choferValue);
+              }
+            }}
           />
         );
       }

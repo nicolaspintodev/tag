@@ -24,9 +24,8 @@ class Viaje extends Model
         });
 
         static::saving(function (Viaje $viaje) {
-            // Auto-set terminado cuando se marcan facturado/liquidado
-            if (($viaje->isDirty('facturado') && $viaje->facturado) ||
-                ($viaje->isDirty('liquidado') && $viaje->liquidado)) {
+            // Auto-set terminado solo cuando se marca facturado (liquidación no altera estado)
+            if ($viaje->isDirty('facturado') && $viaje->facturado) {
                 $viaje->estado = EstadoViaje::TERMINADO;
             }
 
@@ -172,12 +171,33 @@ class Viaje extends Model
             'chofer' => 'liquidado_chofer',
             default => null,
         };
-        if ($column && $this->estado !== EstadoViaje::CANCELADO) {
+        if ($column) {
             $this->{$column} = true;
-            $this->liquidado = true; // keep aggregate in sync
-            $this->estado = EstadoViaje::TERMINADO;
-            $this->save();
+            $this->liquidado = $this->calcularLiquidadoAggregate();
+            $this->saveQuietly();
         }
+    }
+
+    public function desmarcarLiquidadoPara(string $tipo): void
+    {
+        $column = match ($tipo) {
+            'cliente' => 'liquidado_cliente',
+            'proveedor' => 'liquidado_proveedor',
+            'chofer' => 'liquidado_chofer',
+            default => null,
+        };
+        if ($column) {
+            $this->{$column} = false;
+            $this->liquidado = $this->calcularLiquidadoAggregate();
+            $this->saveQuietly();
+        }
+    }
+
+    public function calcularLiquidadoAggregate(): bool
+    {
+        return (bool) (($this->liquidado_cliente ?? false)
+            || ($this->liquidado_proveedor ?? false)
+            || ($this->liquidado_chofer ?? false));
     }
 
     public function getPuedeFacturarseAttribute(): bool

@@ -274,7 +274,7 @@ class LiquidacionWizardTest extends TestCase
     }
 
     /** @test */
-    public function test_store_pendiente_cambia_viaje_planificado_a_terminado(): void
+    public function test_store_pendiente_no_cambia_estado_viaje_y_marca_flag(): void
     {
         $cliente = Cliente::create([
             'razon_social' => 'Cliente Planificado',
@@ -300,14 +300,14 @@ class LiquidacionWizardTest extends TestCase
 
         $this->assertDatabaseHas('viajes', [
             'id' => $viaje->id,
-            'estado' => 'terminado',
+            'estado' => 'planificado',
             'liquidado_cliente' => true,
             'liquidado' => true,
         ]);
     }
 
     /** @test */
-    public function test_store_pendiente_no_reactiva_viaje_cancelado(): void
+    public function test_store_pendiente_no_reactiva_viaje_cancelado_pero_marca_flag(): void
     {
         $cliente = Cliente::create([
             'razon_social' => 'Cliente Cancelado',
@@ -334,8 +334,8 @@ class LiquidacionWizardTest extends TestCase
         $this->assertDatabaseHas('viajes', [
             'id' => $viaje->id,
             'estado' => 'cancelado',
-            'liquidado_cliente' => false,
-            'liquidado' => false,
+            'liquidado_cliente' => true,
+            'liquidado' => true,
         ]);
     }
 

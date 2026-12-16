@@ -96,9 +96,9 @@ class LiquidacionDetalleTest extends TestCase
         ]);
     }
 
-    public function test_update_detalle_actualiza_precio_pactado_en_borrador(): void
+    public function test_update_detalle_actualiza_precio_facturar_en_borrador(): void
     {
-        $viaje = $this->crearViaje(['precio_pactado' => 1000]);
+        $viaje = $this->crearViaje(['precio_pactado' => 1000, 'precio_facturar' => 1000]);
         $liquidacion = $this->crearLiquidacion();
 
         $this->putJson("/api/liquidaciones/{$liquidacion->id}/detalle", [
@@ -110,16 +110,17 @@ class LiquidacionDetalleTest extends TestCase
 
         $this->assertDatabaseHas('viajes', [
             'id' => $viaje->id,
-            'precio_pactado' => 1500,
+            'precio_facturar' => 1500,
         ]);
     }
 
-    public function test_update_detalle_actualiza_costo_proveedor_en_borrador(): void
+    public function test_update_detalle_actualiza_precio_cobrar_proveedor_en_borrador(): void
     {
         $viaje = $this->crearViaje([
             'cliente_id' => null,
             'proveedor_id' => $this->proveedor->id,
             'costo_proveedor' => 700,
+            'precio_cobrar' => 700,
         ]);
         $liquidacion = $this->crearLiquidacion([
             'tipo' => 'proveedor',
@@ -136,15 +137,16 @@ class LiquidacionDetalleTest extends TestCase
 
         $this->assertDatabaseHas('viajes', [
             'id' => $viaje->id,
-            'costo_proveedor' => 1500,
+            'precio_cobrar' => 1500,
         ]);
     }
 
-    public function test_update_detalle_actualiza_costo_viaje_en_borrador(): void
+    public function test_update_detalle_actualiza_precio_cobrar_chofer_en_borrador(): void
     {
         $viaje = $this->crearViaje([
             'chofer_id' => $this->chofer->id,
             'costo_viaje' => 800,
+            'precio_cobrar' => 800,
         ]);
         $liquidacion = $this->crearLiquidacion([
             'tipo' => 'chofer',
@@ -161,7 +163,7 @@ class LiquidacionDetalleTest extends TestCase
 
         $this->assertDatabaseHas('viajes', [
             'id' => $viaje->id,
-            'costo_viaje' => 1500,
+            'precio_cobrar' => 1500,
         ]);
     }
 
@@ -243,7 +245,7 @@ class LiquidacionDetalleTest extends TestCase
         $response->assertStatus(422)->assertJsonFragment(['message' => 'Un viaje no pertenece a la entidad de la liquidación']);
     }
 
-    public function test_transicion_a_pendiente_marca_viajes_como_liquidados(): void
+    public function test_transicion_a_pendiente_marca_viajes_como_liquidados_sin_cambiar_estado(): void
     {
         $viaje = $this->crearViaje(['estado' => 'planificado']);
         $liquidacion = $this->crearLiquidacion();
@@ -263,7 +265,7 @@ class LiquidacionDetalleTest extends TestCase
         ]);
         $this->assertDatabaseHas('viajes', [
             'id' => $viaje->id,
-            'estado' => 'terminado',
+            'estado' => 'planificado',
             'liquidado_cliente' => true,
             'liquidado' => 1,
         ]);

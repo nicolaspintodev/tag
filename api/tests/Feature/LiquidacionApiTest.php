@@ -156,7 +156,7 @@ class LiquidacionApiTest extends TestCase
 
     public function test_actualizar_monto_pivot_tambien_actualiza_columna_del_viaje(): void
     {
-        $viaje = $this->crearViaje(['cliente_id' => $this->cliente->id, 'precio_pactado' => 780000]);
+        $viaje = $this->crearViaje(['cliente_id' => $this->cliente->id, 'precio_pactado' => 780000, 'precio_facturar' => 780000]);
         $liquidacion = $this->crearLiquidacion(['tipo' => 'cliente', 'cliente_id' => $this->cliente->id]);
         $liquidacion->viajes()->attach($viaje->id, ['monto' => 780000]);
 
@@ -166,7 +166,7 @@ class LiquidacionApiTest extends TestCase
 
         $this->assertDatabaseHas('viajes', [
             'id' => $viaje->id,
-            'precio_pactado' => 850000,
+            'precio_facturar' => 850000,
         ]);
     }
 
@@ -215,7 +215,7 @@ class LiquidacionApiTest extends TestCase
 
         $this->assertDatabaseHas('viajes', [
             'id' => $viaje->id,
-            'estado' => 'terminado',
+            'estado' => 'planificado',
             'liquidado_cliente' => true,
             'liquidado' => true,
         ]);
@@ -394,7 +394,7 @@ class LiquidacionApiTest extends TestCase
         $response->assertStatus(422);
     }
 
-    public function test_store_chofer_con_viajes_usa_costo_viaje(): void
+    public function test_store_chofer_con_viajes_usa_monto_cobrar_sin_iva(): void
     {
         $viaje = $this->crearViaje([
             'chofer_id' => $this->chofer->id,
@@ -417,7 +417,8 @@ class LiquidacionApiTest extends TestCase
 
         $liquidacion = Liquidacion::latest()->first();
         $this->assertCount(1, $liquidacion->viajes);
-        $this->assertEquals(80000, $liquidacion->viajes->first()->pivot->monto);
+        $this->assertEquals(500000, $liquidacion->viajes->first()->pivot->monto);
+        $this->assertEquals(0, $liquidacion->viajes->first()->pivot->iva_monto);
     }
 
     public function test_chofer_liquidacion_numero_prefijo_liq_ch(): void
