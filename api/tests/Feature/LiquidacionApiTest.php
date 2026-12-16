@@ -156,7 +156,7 @@ class LiquidacionApiTest extends TestCase
 
     public function test_actualizar_monto_pivot_tambien_actualiza_columna_del_viaje(): void
     {
-        $viaje = $this->crearViaje(['cliente_id' => $this->cliente->id, 'precio_pactado' => 780000]);
+        $viaje = $this->crearViaje(['cliente_id' => $this->cliente->id, 'precio_pactado' => 780000, 'precio_facturar' => 780000]);
         $liquidacion = $this->crearLiquidacion(['tipo' => 'cliente', 'cliente_id' => $this->cliente->id]);
         $liquidacion->viajes()->attach($viaje->id, ['monto' => 780000]);
 
@@ -166,7 +166,7 @@ class LiquidacionApiTest extends TestCase
 
         $this->assertDatabaseHas('viajes', [
             'id' => $viaje->id,
-            'precio_pactado' => 850000,
+            'precio_facturar' => 850000,
         ]);
     }
 
@@ -215,7 +215,7 @@ class LiquidacionApiTest extends TestCase
 
         $this->assertDatabaseHas('viajes', [
             'id' => $viaje->id,
-            'estado' => 'terminado',
+            'estado' => 'planificado',
             'liquidado_cliente' => true,
             'liquidado' => true,
         ]);
