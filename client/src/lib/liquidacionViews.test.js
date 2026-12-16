@@ -125,6 +125,7 @@ describe('buildLiquidacionGridMontosView', () => {
     expect(buildLiquidacionGridMontosView(row)).toEqual({
       monto: 3000,
       montoConIva: 3630,
+      montoChofer: 480,
     });
   });
 
@@ -132,6 +133,7 @@ describe('buildLiquidacionGridMontosView', () => {
     expect(buildLiquidacionGridMontosView({ total: 1210, viajes: [] })).toEqual({
       monto: null,
       montoConIva: 1210,
+      montoChofer: 0,
     });
   });
 });

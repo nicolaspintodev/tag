@@ -63,7 +63,7 @@ export const buildLiquidacionGridMontosView = (row = {}) => {
   const viajes = Array.isArray(row.viajes) ? row.viajes : [];
 
   if (viajes.length === 0) {
-    return { monto: null, montoConIva: toNumber(row.total) };
+    return { monto: null, montoConIva: toNumber(row.total), montoChofer: 0 };
   }
 
   const monto = viajes.reduce(
@@ -74,6 +74,11 @@ export const buildLiquidacionGridMontosView = (row = {}) => {
     (sum, viaje) => sum + toNumber(viaje.pivot?.iva_monto),
     0,
   );
+  const montoChofer = viajes.reduce((sum, viaje) => {
+    const base = toNumber(viaje.pivot?.monto);
+    const chofer = viaje.pivot?.monto_chofer;
+    return sum + (chofer != null ? toNumber(chofer) : Math.round(base * 0.16 * 100) / 100);
+  }, 0);
 
-  return { monto, montoConIva: monto + iva };
+  return { monto, montoConIva: monto + iva, montoChofer };
 };

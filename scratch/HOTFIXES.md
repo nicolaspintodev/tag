@@ -53,3 +53,21 @@
   - Al restaurar liquidación: volver a marcar `liquidado_<tipo>` y recalcular `liquidado` agregado.
   - Sin migración histórica.
 - Estado: implementado en rama `hotfix/cursor-moneda-liquidaciones-chofer-flags` (pendiente PR/merge a main).
+
+## 6) Grid liquidaciones chofer muestra Monto/Monto+IVA en vez de Cobrar/Chofer
+- Fecha: 2026-12-16
+- Reporte: en listado de liquidaciones (tab chofer) se ven columnas "Monto" y "Monto+IVA"; deben ser "Cobrar" y "Chofer".
+- Causa: `client/src/pages/Liquidaciones.jsx` usa headers/valores fijos; `buildLiquidacionGridMontosView` no calcula monto chofer.
+- Fix: columnas/valores por tab (chofer: Cobrar=pivot.monto, Chofer=16% de cobrar al vuelo; cliente mantiene Monto/Monto+IVA).
+
+## 7) Montos editables sin formatear en modal detalle de liquidación
+- Fecha: 2026-12-16
+- Reporte: en detalle liquidación, monto editable "Cobrar" (chofer) y "Precio/Monto" (cliente) sale sin formatear.
+- Causa: `client/src/components/liquidacion/LiquidacionDetailModal.jsx` usa `Input type="number"`.
+- Fix: usar `CurrencyInput` para monto editable (coma/punto, 2 decimales, formateo en blur) manteniendo recálculo de IVA/chofer.
+
+## 8) Alineación columnas IVA/Subtotal/Chofer en modal detalle
+- Fecha: 2026-12-16
+- Reporte: números de IVA/Subtotal/Chofer no alinean con su header.
+- Causa: `.detail-modal-table .mono` alinea a la derecha mientras `th` queda a la izquierda.
+- Fix: alinear columnas numéricas monetarias a la izquierda para que header y valor coincidan.

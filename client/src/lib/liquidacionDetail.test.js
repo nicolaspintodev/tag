@@ -224,7 +224,7 @@ describe('buildDetailPayload', () => {
 });
 
 describe('createDetailViaje', () => {
-  it('inicia un viaje agregado con IVA derivado del monto base', () => {
+  it('inicia un viaje agregado con monto cobrar y sin IVA para chofer', () => {
     expect(createDetailViaje({
       id: 12,
       codigo_viaje: 'V-1',
@@ -237,8 +237,9 @@ describe('createDetailViaje', () => {
       precio_facturar: 170000,
     }, 'chofer')).toMatchObject({
       viaje_id: 12,
-      monto: 12800,
-      iva_monto: 2688,
+      monto: 80000,
+      iva_monto: 0,
+      monto_chofer: 12800,
     });
   });
 });

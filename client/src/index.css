@@ -2185,7 +2185,7 @@ button.outline.entity-pick-required:hover {
 .detail-modal-table .mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: left;
 }
 
 .detail-modal-actions {
