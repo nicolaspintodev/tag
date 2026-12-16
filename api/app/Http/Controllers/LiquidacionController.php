@@ -145,8 +145,8 @@ class LiquidacionController extends Controller
     {
         $liquidacion = Liquidacion::withTrashed()->findOrFail($id);
 
-        if ($liquidacion->estado !== 'borrador') {
-            return response()->json(['message' => 'Solo se puede editar una liquidación en estado borrador'], 422);
+        if ($liquidacion->estado === 'facturada') {
+            return response()->json(['message' => 'No se puede editar una liquidación facturada'], 422);
         }
 
         $validated = $request->validate([
@@ -186,8 +186,8 @@ class LiquidacionController extends Controller
     {
         $liquidacion = Liquidacion::findOrFail($id);
 
-        if ($liquidacion->estado !== 'borrador') {
-            return response()->json(['message' => 'Solo se pueden consultar viajes disponibles en estado borrador'], 422);
+        if ($liquidacion->estado === 'facturada') {
+            return response()->json(['message' => 'No se pueden consultar viajes disponibles en una liquidación facturada'], 422);
         }
 
         $query = Viaje::query()
@@ -247,8 +247,8 @@ class LiquidacionController extends Controller
     {
         $liquidacion = Liquidacion::findOrFail($id);
 
-        if ($liquidacion->estado !== 'borrador') {
-            return response()->json(['message' => 'Solo se pueden agregar viajes en estado borrador'], 422);
+        if ($liquidacion->estado === 'facturada') {
+            return response()->json(['message' => 'No se pueden agregar viajes en una liquidación facturada'], 422);
         }
 
         $validated = $request->validate([
@@ -278,8 +278,8 @@ class LiquidacionController extends Controller
     {
         $liquidacion = Liquidacion::findOrFail($id);
 
-        if ($liquidacion->estado !== 'borrador') {
-            return response()->json(['message' => 'Solo se pueden quitar viajes en estado borrador'], 422);
+        if ($liquidacion->estado === 'facturada') {
+            return response()->json(['message' => 'No se pueden quitar viajes en una liquidación facturada'], 422);
         }
 
         $liquidacion->viajes()->detach($viajeId);
@@ -293,8 +293,8 @@ class LiquidacionController extends Controller
     {
         $liquidacion = Liquidacion::findOrFail($id);
 
-        if ($liquidacion->estado !== 'borrador') {
-            return response()->json(['message' => 'Solo se pueden editar montos en estado borrador'], 422);
+        if ($liquidacion->estado === 'facturada') {
+            return response()->json(['message' => 'No se pueden editar montos en una liquidación facturada'], 422);
         }
 
         $validated = $request->validate([
@@ -357,8 +357,8 @@ class LiquidacionController extends Controller
     {
         $liquidacion = Liquidacion::findOrFail($id);
 
-        if ($liquidacion->estado !== 'borrador') {
-            return response()->json(['message' => 'Solo se puede editar una liquidación en estado borrador'], 422);
+        if ($liquidacion->estado === 'facturada') {
+            return response()->json(['message' => 'No se puede editar una liquidación facturada'], 422);
         }
 
         if ($request->filled('estado') && $request->get('estado') !== 'pendiente') {
@@ -385,8 +385,8 @@ class LiquidacionController extends Controller
         \DB::transaction(function () use (&$error, &$liquidacion, $id, $validated, $viajeIds) {
             $liquidacion = Liquidacion::whereKey($id)->lockForUpdate()->firstOrFail();
 
-            if ($liquidacion->estado !== 'borrador') {
-                $error = response()->json(['message' => 'Solo se puede editar una liquidación en estado borrador'], 422);
+            if ($liquidacion->estado === 'facturada') {
+                $error = response()->json(['message' => 'No se puede editar una liquidación facturada'], 422);
 
                 return;
             }

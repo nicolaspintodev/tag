@@ -67,10 +67,13 @@ const ManualRow = ({
   onSave,
   onCancel,
   onDelete,
-  attributes,
-  listeners,
 }) => {
-  const { setNodeRef } = useSortable({ id: doc.id });
+  const {
+    setNodeRef,
+    attributes,
+    listeners,
+    isDragging,
+  } = useSortable({ id: doc.id });
   const style = CSS.Transform.toString(attributes.style?.transform);
   const transition = attributes.style?.transition;
   const opacity = attributes.style?.opacity;
@@ -78,7 +81,7 @@ const ManualRow = ({
   return (
     <tr
       ref={setNodeRef}
-      className={`doc-row manual-row ${attributes.isDragging ? 'dragging' : ''}`}
+      className={`doc-row manual-row ${isDragging ? 'dragging' : ''}`}
       style={{ transform: style, transition, opacity }}
     >
       <td className="drag-cell">

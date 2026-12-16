@@ -208,7 +208,11 @@ const Viajes = () => {
   const renderTabContent = () => {
     if (!selected) return null;
 
-    const sectionName = activeTab === 'operativo' ? 'Operativo' : 'Comercial';
+    const sectionName = activeTab === 'operativo'
+      ? 'Operativo'
+      : activeTab === 'documentacion'
+        ? 'Documentación'
+        : 'Comercial';
     const fields = detailFields.filter((f) => f.section === sectionName);
 
     const isDisabled = (field) => {
