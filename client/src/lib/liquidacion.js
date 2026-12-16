@@ -5,13 +5,13 @@ export const toNumber = (value) => Number(value ?? 0) || 0;
 export const ivaFromMonto = (monto) => Math.round(toNumber(monto) * IVA_DEFAULT);
 
 export function montoBaseViaje(viaje, tipo = 'cliente') {
-  if (tipo === 'chofer') return toNumber(viaje?.precio_chofer);
+  if (tipo === 'chofer') return toNumber(viaje?.precio_cobrar ?? viaje?.costo_proveedor ?? 0);
   if (tipo === 'proveedor') return toNumber(viaje?.precio_cobrar ?? viaje?.costo_proveedor_ajustado ?? viaje?.costo_proveedor);
   return toNumber(viaje?.precio_facturar ?? viaje?.precio_pactado);
 }
 
 export function montoLabel(tipo = 'cliente') {
-  if (tipo === 'chofer') return 'Costo';
+  if (tipo === 'chofer') return 'Cobrar';
   if (tipo === 'proveedor') return 'Costo Proveedor';
   return 'Precio';
 }
@@ -24,6 +24,9 @@ export function tipoLabel(tipo = 'cliente') {
 
 const calcularMontos = (viaje, tipo) => {
   const monto = montoBaseViaje(viaje, tipo);
+  if (tipo === 'chofer') {
+    return { monto, iva_monto: 0, monto_final: monto, monto_chofer: Math.round(monto * 0.16 * 100) / 100 };
+  }
   const iva_monto = ivaFromMonto(monto);
   return { monto, iva_monto, monto_final: monto + iva_monto };
 };

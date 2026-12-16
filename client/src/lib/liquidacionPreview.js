@@ -36,16 +36,25 @@ export const buildPreviewView = (data = {}) => {
     .map(id => viajesData.find(viaje => viaje.id === id))
     .filter(Boolean);
   const tipoDestino = tipo_destino || tipo;
-  const rows = selectedViajes.map(viaje => ({
-    viaje,
-    ...montoViaje(viaje, tipo, montos),
-  }));
+  const rows = selectedViajes.map((viaje) => {
+    const mv = montoViaje(viaje, tipo, montos);
+    return {
+      viaje,
+      ...mv,
+      monto_chofer: tipo === 'chofer' ? Math.round((mv.monto || 0) * 0.16 * 100) / 100 : 0,
+    };
+  });
+  const totals = computeTotals(selectedViajes, tipo, montos);
+  if (tipo === 'chofer') {
+    totals.totalChofer = rows.reduce((sum, row) => sum + (row.monto_chofer || 0), 0);
+  }
 
   return {
     meta: buildPreviewMeta(data),
     amountLabel: montoLabelVista(tipoDestino, 'preview'),
     rows,
-    totals: computeTotals(selectedViajes, tipo, montos),
+    totals,
     hasWarnings: selectedViajes.some(viaje => montoBaseViaje(viaje, tipo) < 0),
+    isChofer: tipo === 'chofer',
   };
 };

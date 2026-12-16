@@ -10,7 +10,7 @@ export default function LiquidacionPreview({
   error,
 }) {
   const { notas } = data;
-  const { meta, amountLabel, rows, totals, hasWarnings } = buildPreviewView(data);
+  const { meta, amountLabel, rows, totals, hasWarnings, isChofer } = buildPreviewView(data);
 
   return (
     <div className="liquidacion-preview">
@@ -51,24 +51,24 @@ export default function LiquidacionPreview({
               <th>Fecha</th>
               <th>Origen → Destino</th>
               <th className="mono">{amountLabel}</th>
-              <th className="mono">IVA $</th>
-              <th className="mono">Subtotal</th>
+              {isChofer ? <th className="mono">Chofer</th> : <th className="mono">IVA $</th>}
+              {!isChofer && <th className="mono">Subtotal</th>}
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ viaje, monto, iva_monto, monto_final }) => (
+            {rows.map(({ viaje, monto, iva_monto, monto_final, monto_chofer }) => (
               <tr key={viaje.id}>
                 <td>{viaje.codigo_viaje || '-'}</td>
                 <td>{viaje.fecha_salida ? new Date(viaje.fecha_salida).toLocaleDateString('es-AR') : '-'}</td>
                 <td className="truncate">{(viaje.origen || '-') + ' → ' + (viaje.destino || '-')}</td>
                 <td className="mono">{money(monto)}</td>
-                <td className="mono">{money(iva_monto)}</td>
-                <td className="mono">{money(monto_final)}</td>
+                {isChofer ? <td className="mono">{money(monto_chofer)}</td> : <td className="mono">{money(iva_monto)}</td>}
+                {!isChofer && <td className="mono">{money(monto_final)}</td>}
               </tr>
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={6} className="empty-row">No hay viajes seleccionados</td>
+                <td colSpan={isChofer ? 5 : 6} className="empty-row">No hay viajes seleccionados</td>
               </tr>
             )}
           </tbody>
@@ -83,18 +83,33 @@ export default function LiquidacionPreview({
 
       <div className="preview-totals">
         <div className="totals-grid">
-          <div className="total-row">
-            <span>Subtotal</span>
-            <span className="mono">{money(totals.subtotal)}</span>
-          </div>
-          <div className="total-row">
-            <span>IVA (21%)</span>
-            <span className="mono">{money(totals.ivaTotal)}</span>
-          </div>
-          <div className="total-row grand-total">
-            <span>TOTAL GENERAL</span>
-            <span className="mono">{money(totals.total)}</span>
-          </div>
+          {isChofer ? (
+            <>
+              <div className="total-row">
+                <span>Total cobrar</span>
+                <span className="mono">{money(totals.subtotal)}</span>
+              </div>
+              <div className="total-row grand-total">
+                <span>Total chofer</span>
+                <span className="mono">{money(totals.totalChofer ?? 0)}</span>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="total-row">
+                <span>Subtotal</span>
+                <span className="mono">{money(totals.subtotal)}</span>
+              </div>
+              <div className="total-row">
+                <span>IVA (21%)</span>
+                <span className="mono">{money(totals.ivaTotal)}</span>
+              </div>
+              <div className="total-row grand-total">
+                <span>TOTAL GENERAL</span>
+                <span className="mono">{money(totals.total)}</span>
+              </div>
+            </>
+          )}
         </div>
       </div>
 

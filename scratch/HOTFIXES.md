@@ -23,3 +23,33 @@
 - Causa: en `client/src/components/viaje/DocumentosViajeSection.jsx`, el componente `ManualRow` esperaba `attributes` y `listeners` como props, pero llamaba a `useSortable` internamente sin usar sus valores de retorno. `attributes` era `undefined` y al acceder a `attributes.style` explotaba.
 - Fix: PR #153 / commit `74b72c6` — `ManualRow` ahora usa los valores de retorno de `useSortable` (`attributes`, `listeners`, `isDragging`, `setNodeRef`) directamente en lugar de esperarlos como props.
 - Verificado: lint/build/tests ✅, CD deploy + health check ✅.
+
+## 3) Modal Viaje: cursor salta al final al formatear moneda
+- Fecha: 2026-12-15
+- Reporte: al editar campos moneda en modal Viaje, el formateo mueve el cursor al final e impide seguir escribiendo.
+- Alcance: todos los campos currency (modal Viaje y patrón común reutilizable).
+- Definición:
+  - Entrada: coma o punto, 2 decimales.
+  - Edición: mostrar valor crudo editable; formatear al blur/visual (no reformatear en cada keystroke).
+  - Display: input editable en foco; valor formateado bonito al blur/visual.
+
+## 4) Liquidaciones chofer: usar Cobrar/Chofer, sin IVA
+- Fecha: 2026-12-15
+- Reporte: en liquidaciones de chofer se debe trabajar con monto a cobrar y monto de chofer (2 columnas), no monto a facturar; reemplazar "costo"; no calcular IVA para choferes.
+- Alcance: detalle liquidación, selector de viajes, preview/impresión (y labels relacionados).
+- Definición:
+  - Columnas/etiquetas: "Cobrar" y "Chofer".
+  - "Cobrar" editable (default `viaje.precio_cobrar`); "Chofer" auto 16% de cobrar (solo display/cálculo).
+  - Sin IVA ni columnas/totales IVA para chofer.
+  - Storage: persistir solo monto a cobrar en `pivot.monto`; chofer calculado al vuelo (sin migración pivot).
+
+## 5) Liquidación no cambia estado de viaje; archivar/restaurar ajusta flag liquidado
+- Fecha: 2026-12-15
+- Reporte: incluir un viaje en liquidación no debe afectar estado del viaje; estado se maneja manualmente en modal detalle viaje.
+- Definición:
+  - Liquidar/agregar/quitar viajes: no cambiar `estado` ni `facturado` del viaje.
+  - Mantener flags `liquidado_*` por tipo; estado de viaje manual en modal detalle.
+  - Al archivar liquidación: desmarcar solo `liquidado_<tipo>` de sus viajes y recalcular `liquidado` agregado.
+  - Al restaurar liquidación: volver a marcar `liquidado_<tipo>` y recalcular `liquidado` agregado.
+  - Sin migración histórica.
+- Estado: implementado en rama `hotfix/cursor-moneda-liquidaciones-chofer-flags` (pendiente PR/merge a main).
