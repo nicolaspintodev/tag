@@ -61,24 +61,26 @@ describe('buildPreviewView', () => {
     montos: {},
   };
 
-  it('usa precio_chofer, etiqueta Costo e IVA 21% para chofer', () => {
+  it('usa monto a cobrar para chofer, etiqueta Cobrar y sin IVA', () => {
     const view = buildPreviewView(data);
 
-    expect(view.amountLabel).toBe('Costo');
+    expect(view.amountLabel).toBe('Cobrar');
     expect(view.meta.find(item => item.label === 'Nombre legal')?.value).toBe('Chofer Test');
     expect(view.meta.find(item => item.label === 'CUIT')?.value).toBe('20-33333333-4');
     expect(view.rows).toEqual([
       {
         viaje: data.viajesData[0],
-        monto: 12800,
-        iva_monto: 2688,
-        monto_final: 15488,
+        monto: 80000,
+        iva_monto: 0,
+        monto_final: 80000,
+        monto_chofer: 12800,
       },
     ]);
-    expect(view.totals).toEqual({
-      subtotal: 12800,
-      ivaTotal: 2688,
-      total: 15488,
+    expect(view.totals).toMatchObject({
+      subtotal: 80000,
+      ivaTotal: 0,
+      total: 80000,
+      totalChofer: 12800,
     });
     expect(view.meta).toEqual(buildPreviewMeta(data));
     expect(view.hasWarnings).toBe(false);
@@ -87,22 +89,23 @@ describe('buildPreviewView', () => {
   it('respeta montos guardados en la vista previa', () => {
     const view = buildPreviewView({
       ...data,
-      montos: { 1: { monto: 20000, iva_monto: 4200, monto_final: 24200 } },
+      montos: { 1: { monto: 20000, iva_monto: 0, monto_final: 20000 } },
     });
 
     expect(view.rows[0]).toMatchObject({
       monto: 20000,
-      iva_monto: 4200,
-      monto_final: 24200,
+      iva_monto: 0,
+      monto_final: 20000,
+      monto_chofer: 3200,
     });
-    expect(view.totals.total).toBe(24200);
+    expect(view.totals.total).toBe(20000);
   });
 
-  it('marca warning por precio_chofer negativo, no por precio_facturar', () => {
+  it('marca warning por monto a cobrar negativo en chofer', () => {
     const view = buildPreviewView({
       ...data,
       viajesData: [
-        { id: 1, codigo_viaje: 'V-1', precio_chofer: -1, precio_cobrar: 80000, precio_facturar: 170000 },
+        { id: 1, codigo_viaje: 'V-1', precio_chofer: -1, precio_cobrar: -1, precio_facturar: 170000 },
       ],
     });
 
@@ -126,8 +129,8 @@ describe('buildPreviewView', () => {
 });
 
 describe('etiquetas compartidas de liquidación', () => {
-  it('muestra Costo/Chofer para chofer y Precio/Cliente para cliente', () => {
-    expect(montoLabel('chofer')).toBe('Costo');
+  it('muestra Cobrar/Chofer para chofer y Precio/Cliente para cliente', () => {
+    expect(montoLabel('chofer')).toBe('Cobrar');
     expect(tipoLabel('chofer')).toBe('Chofer');
     expect(montoLabel('cliente')).toBe('Precio');
     expect(tipoLabel('cliente')).toBe('Cliente');

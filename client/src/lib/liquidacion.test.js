@@ -28,15 +28,15 @@ describe('deriveMontos', () => {
     });
   });
 
-  it('usa precio_chofer para liquidaciones de chofer', () => {
+  it('usa precio_cobrar para liquidaciones de chofer (sin IVA, chofer 16%)', () => {
     const viajes = [
       { id: 1, precio_chofer: '12800.00', precio_cobrar: '80000.00', precio_facturar: '170000.00' },
       { id: 2, precio_chofer: '8000.00', precio_cobrar: '50000.00', precio_facturar: '170000.00' },
     ];
 
     expect(deriveMontos(viajes, 'chofer')).toEqual({
-      1: { monto: 12800, iva_monto: 2688, monto_final: 15488 },
-      2: { monto: 8000, iva_monto: 1680, monto_final: 9680 },
+      1: { monto: 80000, iva_monto: 0, monto_final: 80000, monto_chofer: 12800 },
+      2: { monto: 50000, iva_monto: 0, monto_final: 50000, monto_chofer: 8000 },
     });
   });
 
@@ -59,7 +59,7 @@ describe('deriveMontos', () => {
 });
 
 describe('deriveMontosSeleccion', () => {
-  it('deriva montos de chofer solo para los viajes seleccionados', () => {
+  it('deriva montos de chofer solo para los viajes seleccionados (cobrar sin IVA)', () => {
     const viajes = [
       { id: 1, precio_chofer: '12800.00', precio_cobrar: '80000.00', precio_facturar: '170000.00' },
       { id: 2, precio_chofer: '8000.00', precio_cobrar: '50000.00', precio_facturar: '170000.00' },
@@ -67,8 +67,8 @@ describe('deriveMontosSeleccion', () => {
     ];
 
     expect(deriveMontosSeleccion(viajes, [1, 3], 'chofer')).toEqual({
-      1: { monto: 12800, iva_monto: 2688, monto_final: 15488 },
-      3: { monto: 4800, iva_monto: 1008, monto_final: 5808 },
+      1: { monto: 80000, iva_monto: 0, monto_final: 80000, monto_chofer: 12800 },
+      3: { monto: 30000, iva_monto: 0, monto_final: 30000, monto_chofer: 4800 },
     });
   });
 });
@@ -87,16 +87,16 @@ describe('computeTotals', () => {
     });
   });
 
-  it('suma precio_chofer + IVA para chofer', () => {
+  it('suma monto a cobrar sin IVA para chofer', () => {
     const viajes = [
       { id: 1, precio_chofer: '12800.00', precio_cobrar: '80000.00', precio_facturar: '170000.00' },
       { id: 2, precio_chofer: '8000.00', precio_cobrar: '50000.00', precio_facturar: '170000.00' },
     ];
 
     expect(computeTotals(viajes, 'chofer')).toEqual({
-      subtotal: 20800,
-      ivaTotal: 4368,
-      total: 25168,
+      subtotal: 130000,
+      ivaTotal: 0,
+      total: 130000,
     });
   });
 
@@ -131,29 +131,29 @@ describe('computeSelectionSubtotal', () => {
     expect(computeSelectionSubtotal(viajes)).toBe(387200);
   });
 
-  it('suma precio_chofer + IVA para chofer con montos derivados', () => {
+  it('suma monto a cobrar sin IVA para chofer con montos derivados', () => {
     const viajes = [
       { id: 1, precio_chofer: '12800.00', precio_cobrar: '80000.00', precio_facturar: '170000.00' },
       { id: 2, precio_chofer: '8000.00', precio_cobrar: '50000.00', precio_facturar: '170000.00' },
     ];
 
-    expect(computeSelectionSubtotal(viajes, 'chofer')).toBe(25168);
+    expect(computeSelectionSubtotal(viajes, 'chofer')).toBe(130000);
   });
 
-  it('usa montos guardados de chofer en lugar de precio_chofer', () => {
+  it('usa montos guardados de chofer (cobrar) en lugar de precio base', () => {
     const viajes = [{ id: 1, precio_chofer: 12800, precio_cobrar: 80000, precio_facturar: 170000 }];
-    const montos = { 1: { monto: 20000, iva_monto: 4200, monto_final: 24200 } };
+    const montos = { 1: { monto: 20000, iva_monto: 0, monto_final: 20000 } };
 
-    expect(computeSelectionSubtotal(viajes, 'chofer', montos)).toBe(24200);
+    expect(computeSelectionSubtotal(viajes, 'chofer', montos)).toBe(20000);
   });
 });
 
 describe('montoBaseViaje y etiquetas', () => {
-  it('usa precio_chofer y etiqueta Costo para chofer', () => {
+  it('usa precio_cobrar y etiqueta Cobrar para chofer', () => {
     const viaje = { precio_chofer: '12800.00', precio_cobrar: '80000.00', precio_facturar: '170000.00' };
 
-    expect(montoBaseViaje(viaje, 'chofer')).toBe(12800);
-    expect(montoLabel('chofer')).toBe('Costo');
+    expect(montoBaseViaje(viaje, 'chofer')).toBe(80000);
+    expect(montoLabel('chofer')).toBe('Cobrar');
     expect(tipoLabel('chofer')).toBe('Chofer');
   });
 
@@ -181,11 +181,12 @@ describe('montoBaseViaje y etiquetas', () => {
 describe('montoViaje', () => {
   const viaje = { id: 1, precio_chofer: '12800.00', precio_cobrar: '80000.00', precio_facturar: '170000.00' };
 
-  it('deriva IVA 21% desde precio_chofer para chofer', () => {
+  it('deriva monto a cobrar sin IVA y chofer 16% para chofer', () => {
     expect(montoViaje(viaje, 'chofer')).toEqual({
-      monto: 12800,
-      iva_monto: 2688,
-      monto_final: 15488,
+      monto: 80000,
+      iva_monto: 0,
+      monto_final: 80000,
+      monto_chofer: 12800,
     });
   });
 

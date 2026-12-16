@@ -47,9 +47,9 @@ enum TipoLiquidacion: string
     public function precioColumn(): string
     {
         return match ($this) {
-            self::CLIENTE => 'precio_pactado',
-            self::PROVEEDOR => 'costo_proveedor',
-            self::CHOFER => 'costo_viaje',
+            self::CLIENTE => 'precio_facturar',
+            self::PROVEEDOR => 'precio_cobrar',
+            self::CHOFER => 'precio_cobrar',
         };
     }
 }

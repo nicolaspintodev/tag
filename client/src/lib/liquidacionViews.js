@@ -12,7 +12,7 @@ export const entidadDocumento = (entidad, tipo) => (
 );
 
 export const montoLabelVista = (tipo, vista = 'general') => {
-  if (tipo === 'chofer') return 'Costo';
+  if (tipo === 'chofer') return 'Cobrar';
   if (tipo === 'cliente') return 'Precio';
   return vista === 'detalle' ? 'Monto' : 'Precio';
 };
