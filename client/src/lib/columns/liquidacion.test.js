@@ -2,12 +2,15 @@ import { describe, it, expect } from 'vitest';
 import { buildSelectionGridColumns } from './liquidacion';
 
 describe('buildSelectionGridColumns', () => {
-  it('usa costo_viaje con header Costo para chofer', () => {
+  it('usa columnas Cobrar y Chofer para chofer (sin IVA)', () => {
     const columns = buildSelectionGridColumns('chofer');
-    const amountColumn = columns.find(column => column.accessor === 'costo_viaje');
+    const cobrar = columns.find(column => column.accessor === 'monto_cobrar');
+    const chofer = columns.find(column => column.accessor === 'monto_chofer');
+    const iva = columns.find(column => column.accessor === 'iva_monto');
 
-    expect(amountColumn).toBeDefined();
-    expect(amountColumn.header).toBe('Costo');
+    expect(cobrar?.header).toBe('Cobrar');
+    expect(chofer?.header).toBe('Chofer');
+    expect(iva).toBeUndefined();
   });
 
   it('mantiene precio_pactado con header Precio para cliente', () => {

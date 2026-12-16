@@ -97,10 +97,11 @@ export default function LiquidacionDetailModal({ liquidacionId, open, onClose, o
     () => Boolean(draft && normalizeDraft(draft) !== normalizeDraft(toDetailDraft(detail ?? {}))),
     [draft, detail],
   );
-  const totals = useMemo(() => computeDetailTotals(draft?.viajes ?? []), [draft]);
-  const hasInvalidAmount = hasInvalidDetailAmount(draft?.viajes ?? []);
   const tipo = draft?.tipo ?? detail?.tipo ?? 'cliente';
   const tipoDestino = draft?.tipo_destino ?? detail?.tipo_destino ?? tipo;
+  const isChofer = tipo === 'chofer';
+  const totals = useMemo(() => computeDetailTotals(draft?.viajes ?? [], tipo), [draft, tipo]);
+  const hasInvalidAmount = hasInvalidDetailAmount(draft?.viajes ?? []);
 
   const close = () => {
     if (dirty && isBorrador) {
@@ -274,8 +275,9 @@ export default function LiquidacionDetailModal({ liquidacionId, open, onClose, o
                       <th>Origen → Destino</th>
                       <th>Estado</th>
                       <th>{montoLabelVista(tipoDestino, 'detalle')}</th>
-                      <th>IVA</th>
-                      <th>Subtotal</th>
+                      {isChofer && <th>Chofer</th>}
+                      {!isChofer && <th>IVA</th>}
+                      {!isChofer && <th>Subtotal</th>}
                       <th />
                     </tr>
                   </thead>
@@ -301,12 +303,17 @@ export default function LiquidacionDetailModal({ liquidacionId, open, onClose, o
                             disabled={!isBorrador || saving}
                             onChange={(event) => {
                               const monto = event.target.value;
-                              updateViaje(viaje.viaje_id, { monto, iva_monto: ivaFromMonto(monto) });
+                              updateViaje(viaje.viaje_id, {
+                                monto,
+                                iva_monto: isChofer ? 0 : ivaFromMonto(monto),
+                                monto_chofer: isChofer ? Math.round((toNumber(monto) * 0.16) * 100) / 100 : 0,
+                              });
                             }}
                           />
                         </td>
-                        <td className="mono">{money(toNumber(viaje.iva_monto))}</td>
-                        <td className="mono">{money(toNumber(viaje.monto) + toNumber(viaje.iva_monto))}</td>
+                        {isChofer && <td className="mono">{money(toNumber(viaje.monto_chofer ?? toNumber(viaje.monto) * 0.16))}</td>}
+                        {!isChofer && <td className="mono">{money(toNumber(viaje.iva_monto))}</td>}
+                        {!isChofer && <td className="mono">{money(toNumber(viaje.monto) + toNumber(viaje.iva_monto))}</td>}
                         <td>
                           {isBorrador && (
                             <Button
@@ -327,22 +334,37 @@ export default function LiquidacionDetailModal({ liquidacionId, open, onClose, o
             </div>
 
             <div className="detail-modal-totals">
-              <div className="detail-modal-total">
-                <span>Subtotal neto</span>
-                <strong>{money(totals.subtotalNeto)}</strong>
-              </div>
-              <div className="detail-modal-total">
-                <span>IVA total</span>
-                <strong>{money(totals.ivaTotal)}</strong>
-              </div>
-              <div className="detail-modal-total">
-                <span>Total guardado (neto)</span>
-                <strong>{money(totals.totalGuardado)}</strong>
-              </div>
-              <div className="detail-modal-total">
-                <span>Total a pagar</span>
-                <strong>{money(totals.totalPagar)}</strong>
-              </div>
+              {isChofer ? (
+                <>
+                  <div className="detail-modal-total">
+                    <span>Total cobrar</span>
+                    <strong>{money(totals.subtotalNeto)}</strong>
+                  </div>
+                  <div className="detail-modal-total">
+                    <span>Total chofer</span>
+                    <strong>{money(totals.totalChofer)}</strong>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="detail-modal-total">
+                    <span>Subtotal neto</span>
+                    <strong>{money(totals.subtotalNeto)}</strong>
+                  </div>
+                  <div className="detail-modal-total">
+                    <span>IVA total</span>
+                    <strong>{money(totals.ivaTotal)}</strong>
+                  </div>
+                  <div className="detail-modal-total">
+                    <span>Total guardado (neto)</span>
+                    <strong>{money(totals.totalGuardado)}</strong>
+                  </div>
+                  <div className="detail-modal-total">
+                    <span>Total a pagar</span>
+                    <strong>{money(totals.totalPagar)}</strong>
+                  </div>
+                </>
+              )}
             </div>
           </>
         )}

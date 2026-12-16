@@ -394,7 +394,7 @@ class LiquidacionApiTest extends TestCase
         $response->assertStatus(422);
     }
 
-    public function test_store_chofer_con_viajes_usa_costo_viaje(): void
+    public function test_store_chofer_con_viajes_usa_monto_cobrar_sin_iva(): void
     {
         $viaje = $this->crearViaje([
             'chofer_id' => $this->chofer->id,
@@ -417,7 +417,8 @@ class LiquidacionApiTest extends TestCase
 
         $liquidacion = Liquidacion::latest()->first();
         $this->assertCount(1, $liquidacion->viajes);
-        $this->assertEquals(80000, $liquidacion->viajes->first()->pivot->monto);
+        $this->assertEquals(500000, $liquidacion->viajes->first()->pivot->monto);
+        $this->assertEquals(0, $liquidacion->viajes->first()->pivot->iva_monto);
     }
 
     public function test_chofer_liquidacion_numero_prefijo_liq_ch(): void

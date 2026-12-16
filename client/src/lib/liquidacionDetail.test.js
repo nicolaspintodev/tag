@@ -54,12 +54,13 @@ describe('toDetailDraft', () => {
           estado: 'terminado',
           monto: 1000,
           iva_monto: 210,
+          monto_chofer: 0,
         },
       ],
     });
   });
 
-  it('usa chofer como entidad y precio_chofer como monto por defecto', () => {
+  it('usa chofer como entidad y precio_cobrar como monto por defecto (sin IVA)', () => {
     const liquidacionChofer = {
       id: 10,
       numero: 'LIQ-CH-0001',
@@ -86,7 +87,7 @@ describe('toDetailDraft', () => {
     expect(toDetailDraft(liquidacionChofer)).toMatchObject({
       tipo: 'chofer',
       entidad: { nombre: 'Chofer', apellido: 'Test', cuil: '20-33333333-4' },
-      viajes: [{ viaje_id: 12, monto: 12800, iva_monto: 2688 }],
+      viajes: [{ viaje_id: 12, monto: 80000, iva_monto: 0, monto_chofer: 12800 }],
     });
   });
 
@@ -113,6 +114,17 @@ describe('computeDetailTotals', () => {
       ivaTotal: 315,
       totalGuardado: 1500,
       totalPagar: 1815,
+      totalChofer: 0,
+    });
+  });
+
+  it('para chofer no calcula IVA y calcula total chofer', () => {
+    expect(computeDetailTotals([{ monto: 80000 }], 'chofer')).toEqual({
+      subtotalNeto: 80000,
+      ivaTotal: 0,
+      totalGuardado: 80000,
+      totalPagar: 80000,
+      totalChofer: 12800,
     });
   });
 });
