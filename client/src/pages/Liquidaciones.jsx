@@ -250,8 +250,8 @@ const Liquidaciones = () => {
               <th>Destinatario</th>
               <th style={{ width: '120px' }}>Fecha</th>
               <th style={{ width: '110px' }}>Estado</th>
-              <th style={{ width: '110px' }}>Monto</th>
-              <th style={{ width: '110px' }}>Monto+IVA</th>
+              <th style={{ width: '110px' }}>{activeTab === 'chofer' ? 'Cobrar' : 'Monto'}</th>
+              <th style={{ width: '110px' }}>{activeTab === 'chofer' ? 'Chofer' : 'Monto+IVA'}</th>
               <th style={{ width: '110px' }}>Acciones</th>
             </tr>
           </thead>
@@ -271,7 +271,8 @@ const Liquidaciones = () => {
                 isSavedPulse ? 'row-saved-pulse' : ''
               ].filter(Boolean).join(' ');
               const { destinatarioNombre } = buildListRowView(row);
-              const { monto, montoConIva } = buildLiquidacionGridMontosView(row);
+              const { monto, montoConIva, montoChofer } = buildLiquidacionGridMontosView(row);
+              const isChoferTab = activeTab === 'chofer';
 
               return (
                 <tr key={row.id} className={rowClass}>
@@ -285,7 +286,7 @@ const Liquidaciones = () => {
                   <td className="mono">{dateRender(row.fecha_emision)}</td>
                   <td>{estadoBadge(row.estado)}</td>
                   <td className="mono">{currencyRender(monto)}</td>
-                  <td className="mono">{currencyRender(montoConIva)}</td>
+                  <td className="mono">{currencyRender(isChoferTab ? montoChofer : montoConIva)}</td>
                   <td>
                     <div className="row-actions">
                       <button

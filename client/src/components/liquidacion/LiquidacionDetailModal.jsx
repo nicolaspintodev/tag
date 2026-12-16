@@ -4,6 +4,7 @@ import Modal from '../ui/Modal';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import Button from '../ui/Button';
 import Input from '../ui/Input';
+import CurrencyInput from '../ui/CurrencyInput';
 import ViajePickerModal from './ViajePickerModal';
 import { liquidaciones } from '../../api/resources';
 import {
@@ -294,15 +295,11 @@ export default function LiquidacionDetailModal({ liquidacionId, open, onClose, o
                         <td>{(viaje.origen || '-') + ' → ' + (viaje.destino || '-')}</td>
                         <td>{viaje.estado || '-'}</td>
                         <td>
-                          <Input
+                          <CurrencyInput
                             className="detail-modal-number"
-                            type="number"
-                            min="0"
-                            step="0.01"
                             value={viaje.monto}
                             disabled={!isBorrador || saving}
-                            onChange={(event) => {
-                              const monto = event.target.value;
+                            onValueChange={(monto) => {
                               updateViaje(viaje.viaje_id, {
                                 monto,
                                 iva_monto: isChofer ? 0 : ivaFromMonto(monto),
