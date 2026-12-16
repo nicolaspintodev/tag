@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Search, X, Calendar, ChevronDown, ChevronUp, ChevronLeft, ChevronRight } from 'lucide-react';
+import QuickNumberSearchInput from '../components/ui/QuickNumberSearchInput';
+import { filterQuickSearchOptions, findExactQuickSearchMatch, QUICK_SEARCH_FIELDS } from '../lib/viajesQuickSearch';
 import ViajeGrid from '../components/grid/ViajeGrid';
 import Modal from '../components/ui/Modal';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
@@ -51,6 +53,8 @@ const Viajes = () => {
   const [clientes, setClientes] = useState([]);
   const [proveedores, setProveedores] = useState([]);
   const [unidades, setUnidades] = useState([]);
+  const [quickSearch, setQuickSearch] = useState({ chofer_id: '', tractora_id: '', acoplado_id: '', cliente_id: '' });
+  const resetQuickSearch = () => setQuickSearch({ chofer_id: '', tractora_id: '', acoplado_id: '', cliente_id: '' });
 
   useEffect(() => {
     let cancelado = false;
@@ -92,12 +96,12 @@ const Viajes = () => {
 
   const columns = useMemo(() => buildViajesGridColumns(), []);
   const detailFields = useMemo(() => buildViajesDetailFields(
-    choferes.map(c => ({ value: c.id, label: `${c.nombre} ${c.apellido}` })),
-    clientes.map(c => ({ value: c.id, label: c.razon_social })),
+    choferes.map(c => ({ value: c.id, label: `${c.nombre} ${c.apellido}`, numero: c.numero })),
+    clientes.map(c => ({ value: c.id, label: c.razon_social, cuit: c.cuit })),
     proveedores.map(p => ({ value: p.id, label: p.razon_social })),
     unidades.map(u => {
       const label = [u.marca, u.modelo].filter(Boolean).join(' ');
-      return { value: u.id, label: u.patente ? `${label} (${u.patente})` : label || `Unidad ${u.id}`, tipo: u.tipo };
+      return { value: u.id, label: u.patente ? `${label} (${u.patente})` : label || `Unidad ${u.id}`, tipo: u.tipo, numero: u.numero };
     })
   ), [choferes, clientes, proveedores, unidades]);
 
@@ -150,6 +154,7 @@ const Viajes = () => {
     selectedSnapshotRef.current = structuredClone(row);
     setSelectedKey(row.id);
     setActiveTab('operativo');
+    resetQuickSearch();
   };
 
   const closeDetail = async () => {
@@ -159,6 +164,7 @@ const Viajes = () => {
     if (key) cancelPendingSave(key);
     setSelectedKey(null);
     setActiveTab('operativo');
+    resetQuickSearch();
     if (snapshot && key) {
       if (String(key).startsWith('new-')) {
         setRows((prev) => prev.filter((row) => row.id !== key));
@@ -176,6 +182,7 @@ const Viajes = () => {
     await fetchRows();
     setSelectedKey(null);
     setActiveTab('operativo');
+    resetQuickSearch();
   };
 
   const handleEstadoFilterChange = (value) => {
@@ -223,14 +230,49 @@ const Viajes = () => {
     const renderInput = (field) => {
       const disabled = isDisabled(field);
       if (field.type === 'select') {
-        return (
+        const quickConfig = QUICK_SEARCH_FIELDS[field.id];
+        const query = quickSearch[field.id] ?? '';
+        const filteredOptions = quickConfig
+          ? filterQuickSearchOptions(field.options, query, field.id)
+          : field.options;
+        const selectedValue = selected[field.id] ?? '';
+        const options = quickConfig && selectedValue !== '' && !filteredOptions.some((o) => String(o.value) === String(selectedValue))
+          ? [field.options.find((o) => String(o.value) === String(selectedValue)), ...filteredOptions].filter(Boolean)
+          : filteredOptions;
+        const select = (
           <Select
-            value={selected[field.id] ?? ''}
-            options={field.options}
-            onChange={(event) => updateCell(selected.id, field.id, event.target.value)}
+            id={`viaje-${field.id}`}
+            value={selectedValue}
+            options={options}
+            onChange={(event) => {
+              updateCell(selected.id, field.id, event.target.value);
+              if (quickConfig) setQuickSearch((prev) => ({ ...prev, [field.id]: '' }));
+            }}
             className="modal-detail-value"
             disabled={disabled}
           />
+        );
+        if (!quickConfig) return select;
+        return (
+          <div className="quick-search-wrap">
+            {select}
+            <QuickNumberSearchInput
+              id={`quick-search-${field.id}`}
+              ariaControls={`viaje-${field.id}`}
+              ariaLabel={quickConfig.ariaLabel}
+              placeholder={quickConfig.placeholder}
+              value={query}
+              disabled={disabled}
+              onChange={(v) => setQuickSearch((prev) => ({ ...prev, [field.id]: v }))}
+              onCommit={(v) => {
+                const match = findExactQuickSearchMatch(field.options, v, field.id);
+                if (match) {
+                  updateCell(selected.id, field.id, match.value);
+                  setQuickSearch((prev) => ({ ...prev, [field.id]: '' }));
+                }
+              }}
+            />
+          </div>
         );
       }
       if (field.type === 'currency') {
